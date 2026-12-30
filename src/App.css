@@ -43,6 +43,24 @@ main {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
+@supports (animation-timeline: scroll()) {
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, #4ca4ef, #ff4d67);
+    transform-origin: left;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 .site-header nav {
   display: flex;
   gap: clamp(22px, 3vw, 42px);
@@ -414,27 +432,54 @@ main {
 
 .project-links a {
   position: relative;
+  padding: 8px 0;
   color: #ff4d67;
   font-weight: 900;
   text-decoration: none;
 }
 
-.project-links a::after {
+.project-links svg {
   position: absolute;
-  right: 0;
-  bottom: -3px;
-  left: 0;
-  height: 1px;
-  background: currentColor;
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 180ms ease;
+  inset: 0 -12px;
+  width: calc(100% + 24px);
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #70bdff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 220ms ease, opacity 160ms ease;
 }
 
-.project-links a:hover::after,
-.project-links a:focus-visible::after {
-  transform: scaleX(1);
+.project-links a:is(:hover, :focus-visible) svg {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition-duration: 480ms, 80ms;
+}
+
+.project-decision {
+  margin-top: 16px;
+  border-top: 1px solid #ffffff30;
+}
+
+.project-decision summary {
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.06rem;
+}
+
+.project-decision summary::marker,
+.project-decision summary:is(:hover, :focus-visible) {
+  color: #70bdff;
+}
+
+.project-decision p {
+  margin: 0;
+  font-size: 1.04rem;
 }
 
 .contact-layout {

@@ -36,6 +36,23 @@ for (const [width,height] of sizes) {
   })
 }
 
+test('portfolio smooth scrolling and project details', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  await page.evaluate(() => document.fonts.ready)
+  for (const selector of ['.hero-actions a', 'nav a[href="#about"]']) {
+    const link = page.locator(selector)
+    const target = page.locator(await link.getAttribute('href'))
+    const before = await target.evaluate(el => el.getBoundingClientRect().top)
+    await link.click()
+    await expect.poll(() => target.evaluate(el => el.getBoundingClientRect().top)).not.toBe(before)
+    await expect.poll(() => target.evaluate(el => Math.abs(el.getBoundingClientRect().top - 70))).toBeLessThan(2)
+  }
+  const details = page.locator('.project-decision').first()
+  await details.locator('summary').click()
+  await expect(details.locator('p')).toBeVisible()
+})
+
 test('portfolio navigation, project links and images', async ({page}) => {
   await page.goto('./#projects')
   const active = page.locator('nav [aria-current]')

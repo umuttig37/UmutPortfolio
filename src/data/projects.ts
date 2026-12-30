@@ -4,6 +4,7 @@ export type Project = {
   image: string
   alt: string
   summary: string
+  decision: { title: string; text: string }
   tech: string[]
   repo?: string
   live: string
@@ -14,6 +15,10 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: 'Vybe',
+    decision: {
+      title: 'Why keep posts in the browser?',
+      text: 'I wanted visitors to be able to publish a post without creating an account. Local storage keeps it there after a refresh, but nobody else sees it. The trade-off is that posts don’t follow you to another device.',
+    },
     type: 'Social media app',
     image: 'vybe',
     alt: 'Home feed with a post composer, trending topics and suggested profiles',
@@ -24,6 +29,10 @@ export const projects: Project[] = [
   },
   {
     title: 'KajoChat',
+    decision: {
+      title: 'How do drafts stay private to each user?',
+      text: 'A conversation ID alone isn’t enough. Two people can have the same chat open and be writing different replies. KajoChat looks up drafts in IndexedDB by both user and conversation, so switching accounts brings back the right reply.',
+    },
     type: 'Messaging app',
     image: 'kajochat',
     alt: 'KajoChat inbox with a conversation open beside the message list',
@@ -34,6 +43,10 @@ export const projects: Project[] = [
   },
   {
     title: 'IT Support Portal',
+    decision: {
+      title: 'Why link a ticket to a device?',
+      text: 'Someone with a laptop and a spare can report a problem with either one. Linking the affected device directly to the ticket gives the next technician the asset ID alongside the notes, without asking the employee to repeat the details.',
+    },
     type: 'Ticket & asset management',
     image: 'it-support',
     alt: 'IT support queue with ticket priorities, assigned devices and case details',
@@ -44,6 +57,10 @@ export const projects: Project[] = [
   },
   {
     title: 'Levoro',
+    decision: {
+      title: 'What changes on a return trip?',
+      text: 'A customer can send one car out and have another brought back. I worked on keeping both legs in one booking while handling a different vehicle, a discounted return price and a second pickup time.',
+    },
     type: 'Vehicle transport · Case study',
     image: 'levoro',
     alt: 'Levoro order dashboard showing fictional transport orders',
@@ -55,6 +72,10 @@ export const projects: Project[] = [
   },
   {
     title: 'Suomen Paperitukku',
+    decision: {
+      title: 'Why an enquiry instead of checkout?',
+      text: 'A business buying supplies may need to confirm quantities and delivery before placing an order. The catalogue lets buyers find the product and contact the supplier without committing to a purchase.',
+    },
     type: 'Product catalogue',
     image: 'paperitukku',
     alt: 'Suomen Paperitukku storefront with product search and delivery options',

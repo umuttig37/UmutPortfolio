@@ -10,13 +10,15 @@ import { ScrollReveal } from './components/ScrollReveal'
 
 function App() {
   useLayoutEffect(() => {
-    function scrollToSection() {
+    function scrollToSection(behavior: ScrollBehavior) {
       const section = window.location.hash.slice(1)
-      if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'instant' })
+      if (section) document.getElementById(section)?.scrollIntoView({ behavior })
     }
-    scrollToSection()
-    window.addEventListener('popstate', scrollToSection)
-    return () => window.removeEventListener('popstate', scrollToSection)
+
+    const restoreSection = () => scrollToSection('auto')
+    scrollToSection('instant')
+    window.addEventListener('popstate', restoreSection)
+    return () => window.removeEventListener('popstate', restoreSection)
   }, [])
 
   return (

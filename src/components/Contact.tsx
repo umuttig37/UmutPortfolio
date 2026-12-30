@@ -39,9 +39,7 @@ export function Contact() {
         <div className="contact-note reveal-target">
           <span>GitHub</span>
           <h3>Curious about the code?</h3>
-          <p>
-            You can find the source code for my public projects on GitHub, including KajoChat and the IT Support Portal.
-          </p>
+          <p>You can find more of my work on GitHub.</p>
           <a className="button" href="https://github.com/umuttig37" target="_blank" rel="noreferrer">
             Open GitHub profile
           </a>

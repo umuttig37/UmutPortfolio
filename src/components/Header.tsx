@@ -15,7 +15,8 @@ export function Header() {
     function updateSection() {
       const index = sections.findLastIndex(section =>
         section && section.getBoundingClientRect().top <= Math.max(80, window.innerHeight * 0.25))
-      setActiveSection(navItems[Math.max(index, 0)].href)
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+      setActiveSection(atEnd ? '#contact' : navItems[Math.max(index, 0)].href)
     }
 
     updateSection()
@@ -36,7 +37,6 @@ export function Header() {
             key={item.href}
             href={item.href}
             aria-current={activeSection === item.href ? 'location' : undefined}
-            onClick={() => setActiveSection(item.href)}
           >
             {item.label}
           </a>

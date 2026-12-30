@@ -1,5 +1,16 @@
 import type { Project } from '../data/projects'
 
+function ProjectLink({ href, label, name }: { href: string; label: string; name?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" aria-label={name}>
+      {label}
+      <svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M92 6C52 -3 1 5 2 23S60 46 95 38S126 12 99 6Q84 2 68 3" />
+      </svg>
+    </a>
+  )
+}
+
 export function ProjectCard({ project }: { project: Project }) {
   const image = `${import.meta.env.BASE_URL}projects/${project.image}.jpg`
 
@@ -15,20 +26,22 @@ export function ProjectCard({ project }: { project: Project }) {
         <p>{project.summary}</p>
         <p className="project-tech">{project.tech.join(' · ')}</p>
         <div className="project-links">
-          <a href={project.live} target="_blank" rel="noreferrer">
-            {project.customerDemo ? 'Admin demo' : 'Live site'}
-          </a>
+          <ProjectLink href={project.live} label={project.customerDemo ? 'Admin demo' : 'Live site'} />
           {project.customerDemo && (
-            <a href={project.customerDemo} target="_blank" rel="noreferrer">Customer demo</a>
+            <ProjectLink href={project.customerDemo} label="Customer demo" />
           )}
           {project.calculator && (
-            <a href={project.calculator} target="_blank" rel="noreferrer">Price calculator</a>
+            <ProjectLink href={project.calculator} label="Price calculator" />
           )}
           {project.repo && (
-            <a href={`https://github.com/umuttig37/${project.repo}`} target="_blank" rel="noreferrer"
-              aria-label={`${project.title} on GitHub`}>GitHub</a>
+            <ProjectLink href={`https://github.com/umuttig37/${project.repo}`}
+              label="GitHub" name={`${project.title} on GitHub`} />
           )}
         </div>
+        <details className="project-decision">
+          <summary>{project.decision.title}</summary>
+          <p>{project.decision.text}</p>
+        </details>
       </div>
     </article>
   )
