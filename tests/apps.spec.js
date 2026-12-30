@@ -48,7 +48,7 @@ test('ticket validation, selection, changes, notes and refresh', async ({page:p}
 })
 
 test('feed keyboard, toggles, posts and dialogs',async ({page:p})=>{
-  await demo(p,'umutconnect/index')
+  await demo(p,'vybe/index')
   await expect(button(p,'Notifications, 3 unread')).toBeVisible()
   await button(p,'Like post, 34 likes').click()
   await expect(button(p,'Unlike post, 35 likes')).toHaveAttribute('aria-pressed','true')
@@ -90,13 +90,13 @@ test('feed keyboard, toggles, posts and dialogs',async ({page:p})=>{
 
 test('mobile navigation and messaging',async ({page:p})=>{
   await p.setViewportSize({width:320,height:568})
-  await demo(p,'umutconnect/index')
+  await demo(p,'vybe/index')
   for(const name of ['Home','Explore','Notifications, 3 unread','Messages, 3 unread']){
     const nav = button(p,name)
     await expect(nav).toBeVisible()
     await nav.click()
     await expect(p.locator('nav [aria-current=page]').first()).toBeVisible()
-    if(name==='Explore') await p.getByLabel('Search UmutConnect').fill('Emilia')
+    if(name==='Explore') await p.getByLabel('Search Vybe').fill('Emilia')
   }
   await p.locator('textarea:visible').last().fill('Mobile QA')
   await button(p,'Send message').click()

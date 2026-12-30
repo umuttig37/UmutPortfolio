@@ -867,8 +867,7 @@
 }
 
 /* ==========================================================================
-   DASHBOARD REDESIGN - Modern Professional Styling
-   Matching calculator_new.html and wizard design language
+   Dashboard
    ========================================================================== */
 
 /* Dashboard Header */
@@ -1087,7 +1086,6 @@
     color: white;
 }
 
-/* Route Timeline (matching confirm.html) */
 .order-route {
     padding: 1.25rem;
 }

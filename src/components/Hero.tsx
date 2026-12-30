@@ -5,7 +5,7 @@ export function Hero() {
         <h1>
           Hello, I&apos;m <span>Umut.</span>
         </h1>
-        <p>I&apos;m a software developer.</p>
+        <p>I&apos;m a software engineer.</p>
         <div className="hero-actions" aria-label="Primary actions">
           <a className="button button-primary" href="#projects">
             View my work <span aria-hidden="true">&darr;</span>

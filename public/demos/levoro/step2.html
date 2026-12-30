@@ -756,7 +756,6 @@
     </style>
     
 <style>
-    /* AutoComplete Styles - matching calculator */
     .autocomplete {
         position: relative;
     }
@@ -960,7 +959,6 @@
     <input type="hidden" id="pickup_date_step2" value="29.12.2026">
     <input type="hidden" id="saved_dropoff_phone" name="saved_dropoff_phone" value="">
 
-    <!-- Delivery Address - Matching calculator styling -->
     <div class="group">
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 pl-1" for="to_step">
             Toimitusosoite *
@@ -1013,7 +1011,6 @@
         </div>
     </div>
 
-    <!-- Saved Addresses - Matching calculator styling exactly -->
     
     <div class="group pt-2">
         <div class="relative transition-all duration-300 focus-within:transform focus-within:-translate-y-0.5">
@@ -1197,7 +1194,6 @@
         if (hidden) hidden.value = (phone || '').trim();
     }
 
-    // --- Toggle Saved Addresses Dropdown (matching calculator) ---
     function toggleSavedAddresses() {
         const container = document.getElementById('savedAddressesContainer');
         const icon = document.getElementById('savedAddressesChevron');
@@ -1220,7 +1216,6 @@
         }
     }
 
-    // --- Populate Saved Addresses (matching calculator) ---
     function populateSavedAddresses() {
         const container = document.getElementById('addressesList');
         if (!container) return;

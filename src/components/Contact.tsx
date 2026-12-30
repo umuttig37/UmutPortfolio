@@ -10,7 +10,7 @@ const contactLinks: ContactItem[] = [
   { label: 'GitHub', value: 'github.com/umuttig37', href: 'https://github.com/umuttig37' },
   { label: 'LinkedIn', value: 'Umut Efe Uygur', href: 'https://www.linkedin.com/in/umut-uygur-12471725a' },
   { label: 'Location', value: 'Finland' },
-  { label: 'Status', value: 'Open to junior developer roles' },
+  { label: 'Status', value: 'Open to software engineering roles' },
 ]
 
 export function Contact() {
@@ -18,7 +18,7 @@ export function Contact() {
     <section className="contact-section section-shell" id="contact">
       <SectionHeading
         title="Contact"
-        text="I&apos;m looking for a junior developer role in Finland. You can reach me on LinkedIn."
+        text="Have a project in mind or a role on your team? Send me a message on LinkedIn."
       />
       <div className="contact-layout">
         <div className="contact-links reveal-target" aria-label="Contact links">
@@ -40,7 +40,7 @@ export function Contact() {
           <span>GitHub</span>
           <h3>Curious about the code?</h3>
           <p>
-            My GitHub profile has the source code for the projects here, along with smaller apps and coursework.
+            You can find the source code for my public projects on GitHub, including KajoChat and the IT Support Portal.
           </p>
           <a className="button" href="https://github.com/umuttig37" target="_blank" rel="noreferrer">
             Open GitHub profile

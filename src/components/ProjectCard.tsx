@@ -28,8 +28,6 @@ export function ProjectCard({ project }: { project: Project }) {
             <a href={`https://github.com/umuttig37/${project.repo}`} target="_blank" rel="noreferrer"
               aria-label={`${project.title} on GitHub`}>GitHub</a>
           )}
-          <a href={image} target="_blank" rel="noreferrer"
-            aria-label={`View ${project.title} screenshot`}>View screenshot</a>
         </div>
       </div>
     </article>

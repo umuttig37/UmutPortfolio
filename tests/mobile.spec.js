@@ -17,9 +17,9 @@ test('touch: admin filter, open and sample rounding', async ({page:p}) => {
 })
 
 test('touch: mobile ticker and chat navigation', async ({page:p})=>{
-  await demo(p,'umutconnect/index')
+  await demo(p,'vybe/index')
   await button(p,'Explore').tap()
-  await expect(p.getByLabel('Search UmutConnect')).toBeVisible()
+  await expect(p.getByLabel('Search Vybe')).toBeVisible()
   await demo(p,'kajochat/index')
   await p.locator('.conversation-row').first().tap()
   await expect(button(p,'Back to conversations')).toBeInViewport()

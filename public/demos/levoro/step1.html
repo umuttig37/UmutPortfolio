@@ -756,7 +756,6 @@
     </style>
     
 <style>
-    /* AutoComplete Styles - matching calculator */
     .autocomplete {
         position: relative;
     }
@@ -981,7 +980,6 @@
 
             
 <form method="POST" class="space-y-6" novalidate>
-    <!-- Pickup Address - Matching calculator styling -->
     <div class="group">
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 pl-1" for="from_step">
             Nouto-osoite *
@@ -1036,7 +1034,6 @@
         </div>
     </div>
 
-    <!-- Saved Addresses - Matching calculator styling exactly -->
     
     <div class="group pt-2">
         <div class="relative transition-all duration-300 focus-within:transform focus-within:-translate-y-0.5">
@@ -1257,7 +1254,6 @@
         await apiCall(`/api/saved_addresses/${encodeURIComponent(id)}`, { method: 'DELETE' });
     }
 
-    // --- Toggle Saved Addresses Dropdown (matching calculator) ---
     function toggleSavedAddresses() {
         const container = document.getElementById('savedAddressesContainer');
         const icon = document.getElementById('savedAddressesChevron');
@@ -1280,7 +1276,6 @@
         }
     }
 
-    // --- Populate Saved Addresses (matching calculator) ---
     function populateSavedAddresses() {
         const container = document.getElementById('addressesList');
         if (!container) return;

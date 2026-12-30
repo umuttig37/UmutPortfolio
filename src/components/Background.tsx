@@ -29,71 +29,83 @@ export function Background() {
     let particles: Particle[] = []
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
+    const center = { x: 0, y: 0 }
+    let pointer: { x: number; y: number } | null = null
+    let lastFrame = 0
+
+    const followPointer = (event: PointerEvent) => {
+      pointer = { x: event.clientX, y: event.clientY }
+    }
+
+    const resetPointer = () => {
+      pointer = null
+    }
+
     const createParticles = () => {
-      width = canvas.width = window.innerWidth * window.devicePixelRatio
-      height = canvas.height = window.innerHeight * window.devicePixelRatio
-      canvas.style.width = `${window.innerWidth}px`
-      canvas.style.height = `${window.innerHeight}px`
+      width = window.innerWidth
+      height = window.innerHeight
+      const scale = Math.min(window.devicePixelRatio, 2)
+      canvas.width = width * scale
+      canvas.height = height * scale
+      canvas.style.width = width + 'px'
+      canvas.style.height = height + 'px'
+      context.setTransform(scale, 0, 0, scale, 0, 0)
+      center.x = width / 2
+      center.y = height / 2
 
-      let seed = 37
-      const random = () => {
-        seed = (seed * 16807) % 2147483647
-        return (seed - 1) / 2147483646
-      }
-
-      const count = Math.min(190, Math.floor(window.innerWidth / 7))
+      const count = Math.min(700, Math.max(80, Math.round(width * height / 3400)))
       particles = Array.from({ length: count }, (_, index) => ({
-        x: random() * width,
-        y: random() * height,
-        vx: (random() - 0.5) * 0.22 * window.devicePixelRatio,
-        vy: (random() - 0.5) * 0.18 * window.devicePixelRatio,
-        color: index % 9 === 0 ? '#ff4d67' : '#3f9ee8',
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 22,
+        vy: (Math.random() - 0.5) * 22,
+        color: index % 9 === 0 ? '#ff4d67' : '#479eda',
       }))
     }
 
-    const draw = () => {
-      context.clearRect(0, 0, width, height)
+    const draw = (now = performance.now()) => {
+      const dt = isRunning ? Math.min((now - lastFrame) / 1000, 0.05) : 0
+      lastFrame = now
+      const ease = 1 - Math.exp(-14 * dt)
+      center.x += ((pointer?.x ?? width / 2) - center.x) * ease
+      center.y += ((pointer?.y ?? height / 2) - center.y) * ease
+      const radius = Math.min(430, width * 0.48)
+      const reach = Math.min(106, radius * 0.45)
+      const nearby: { x: number; y: number; intensity: number }[] = []
       context.fillStyle = '#1a1a1a'
       context.fillRect(0, 0, width, height)
+      context.strokeStyle = '#499ee1'
 
       particles.forEach((particle, index) => {
-        particle.x += particle.vx
-        particle.y += particle.vy
+        particle.x = (particle.x + particle.vx * dt + width) % width
+        particle.y = (particle.y + particle.vy * dt + height) % height
+        const dx = particle.x - center.x
+        const dy = particle.y - center.y
+        const proximity = Math.max(0, 1 - Math.hypot(dx, dy) / radius)
+        const offset = 1.4 * proximity ** 3
+        const x = particle.x + dx * offset
+        const y = particle.y + dy * offset
 
-        if (particle.x < 0 || particle.x > width) {
-          particle.vx *= -1
-        }
-
-        if (particle.y < 0 || particle.y > height) {
-          particle.vy *= -1
+        if (proximity > 0) {
+          const intensity = Math.min(1, proximity * 1.6)
+          for (const point of nearby) {
+            const distance = Math.hypot(x - point.x, y - point.y)
+            if (distance >= reach) continue
+            context.globalAlpha = 0.75 * intensity * point.intensity * Math.sqrt(1 - distance / reach)
+            context.beginPath()
+            context.moveTo(point.x, point.y)
+            context.lineTo(x, y)
+            context.stroke()
+          }
+          nearby.push({ x, y, intensity })
         }
 
         context.beginPath()
-        context.arc(particle.x, particle.y, index % 6 === 0 ? 2.1 : 1.4, 0, Math.PI * 2)
+        context.arc(x, y, 0.55 + (index % 5) * 0.2, 0, Math.PI * 2)
         context.fillStyle = particle.color
-        context.globalAlpha = index % 9 === 0 ? 0.9 : 0.72
+        context.globalAlpha = 0.6
         context.fill()
       })
-
-      for (let i = 0; i < particles.length; i += 1) {
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const first = particles[i]
-          const second = particles[j]
-          const dx = first.x - second.x
-          const dy = first.y - second.y
-          const distance = Math.sqrt(dx * dx + dy * dy)
-
-          if (distance < 128 * window.devicePixelRatio) {
-            context.beginPath()
-            context.moveTo(first.x, first.y)
-            context.lineTo(second.x, second.y)
-            context.strokeStyle = '#3f9ee8'
-            context.globalAlpha = (1 - distance / (128 * window.devicePixelRatio)) * 0.34
-            context.lineWidth = 1
-            context.stroke()
-          }
-        }
-      }
 
       context.globalAlpha = 1
       if (isRunning) {
@@ -144,11 +156,15 @@ export function Background() {
     }
 
     window.addEventListener('resize', handleResize)
+    window.addEventListener('pointermove', followPointer)
+    document.addEventListener('pointerleave', resetPointer)
     document.addEventListener('visibilitychange', handleVisibility)
     motionPreference.addEventListener('change', handleMotionPreference)
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('pointermove', followPointer)
+      document.removeEventListener('pointerleave', resetPointer)
       document.removeEventListener('visibilitychange', handleVisibility)
       motionPreference.removeEventListener('change', handleMotionPreference)
       stop()

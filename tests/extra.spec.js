@@ -35,8 +35,15 @@ test('KajoChat new group, file, mute, star, archive and restore', async ({page:p
   await expect(row).toBeVisible()
 })
 
-test('UmutConnect follow, photo, settings, profile, read notifications', async ({page:p})=>{
-  await demo(p,'umutconnect/index')
+test('legacy Vybe links keep the post fragment', async ({page}) => {
+  await page.goto('demos/umutconnect/index.html#post-1')
+  await expect(page).toHaveURL(/demos\/vybe\/index.html#post-1$/)
+  await expect(page).toHaveTitle('Vybe | Social feed')
+  await expect(page.locator('.logo strong')).toHaveText('Vybe')
+})
+
+test('Vybe follow, photo, settings, profile, read notifications', async ({page:p})=>{
+  await demo(p,'vybe/index')
   const person=p.locator('.person').first()
   await button(person,'Follow').click()
   await button(person,'Following').click()

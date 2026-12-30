@@ -2,7 +2,7 @@ import { test, expect, demo, snap } from './fixture.js'
 
 const sizes = [[320,568],[360,800],[375,812],[390,844],[414,896],[768,1024],[1024,768],[1280,720],[1440,900],[1920,1080]]
 const routes = [
-  ['', '.project-card'], ['umutconnect/index','nav button'], ['kajochat/index','.conversation-copy'],
+  ['', '.project-card'], ['vybe/index','nav button'], ['kajochat/index','.conversation-copy'],
   ['it-support/index','.ticket-row'], ['levoro/index','#ordersTableBody a'],
   ['levoro/admin-order-1001','#save-status-btn'], ['levoro/customer','.order-row:visible, .mobile-order-card:visible'],
   ['levoro/calculator','#calcBtn']
@@ -53,6 +53,9 @@ test('portfolio navigation, project links and images', async ({page}) => {
   await expect(page.locator('.project-links a[href="https://suomenpaperitukku.fi/"]')).toHaveCount(1)
   const images = page.locator('.project-preview img')
   await expect(images).toHaveCount(5)
+  await expect(page.getByText('View screenshot', { exact: true })).toHaveCount(0)
+  await expect(page.locator('.project-card h3').first()).toHaveText('Vybe')
+  await expect(page.locator('.project-links a').first()).toHaveAttribute('href', /demos\/vybe\/index.html$/)
   for (const img of await images.all()) {
     await img.scrollIntoViewIfNeeded()
     await expect.poll(() => img.evaluate(el => el.naturalWidth > 0 && el.src === el.closest('a').href)).toBe(true)
