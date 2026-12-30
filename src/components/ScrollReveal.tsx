@@ -17,7 +17,7 @@ export function ScrollReveal() {
           }
         })
       },
-      { rootMargin: '0px 0px -12%', threshold: 0.08 },
+      { threshold: 0.02 },
     )
 
     root.classList.add('reveal-enabled')

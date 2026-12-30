@@ -1,4 +1,22 @@
+import { useId, useState } from 'react'
 import type { Project } from '../data/projects'
+import { Words } from './Words'
+
+function ProjectDecision({ decision }: Pick<Project, 'decision'>) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+
+  return (
+    <div className="project-decision">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {decision.title}
+      </button>
+      <div id={id} className="decision-answer" aria-hidden={!open}>
+        <p><Words>{decision.text}</Words></p>
+      </div>
+    </div>
+  )
+}
 
 function ProjectLink({ href, label, name }: { href: string; label: string; name?: string }) {
   return (
@@ -21,10 +39,10 @@ export function ProjectCard({ project }: { project: Project }) {
         <img src={image} alt={project.alt} width="1360" height="850" loading="lazy" />
       </a>
       <div className="project-body">
-        <h3>{project.title}</h3>
-        <strong>{project.type}</strong>
-        <p>{project.summary}</p>
-        <p className="project-tech">{project.tech.join(' · ')}</p>
+        <h3><Words>{project.title}</Words></h3>
+        <strong><Words>{project.type}</Words></strong>
+        <p><Words>{project.summary}</Words></p>
+        <p className="project-tech"><Words>{project.tech.join(' · ')}</Words></p>
         <div className="project-links">
           <ProjectLink href={project.live} label={project.customerDemo ? 'Admin demo' : 'Live site'} />
           {project.customerDemo && (
@@ -38,10 +56,7 @@ export function ProjectCard({ project }: { project: Project }) {
               label="GitHub" name={`${project.title} on GitHub`} />
           )}
         </div>
-        <details className="project-decision">
-          <summary>{project.decision.title}</summary>
-          <p>{project.decision.text}</p>
-        </details>
+        <ProjectDecision decision={project.decision} />
       </div>
     </article>
   )

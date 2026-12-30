@@ -24,7 +24,7 @@ export const projects: Project[] = [
     alt: 'Home feed with a post composer, trending topics and suggested profiles',
     summary: 'Vybe is a social app I built with React and TypeScript. You can follow people, reply to posts and chat in your inbox. Posts and settings stay in your browser.',
     tech: ['React', 'TypeScript', 'Vite', 'Local storage'],
-    repo: 'UmutConnect',
+    repo: 'Vybe',
     live: `${import.meta.env.BASE_URL}demos/vybe/index.html`,
   },
   {

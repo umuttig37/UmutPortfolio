@@ -1,3 +1,5 @@
+import { Words } from './Words'
+
 export function Hero() {
   return (
     <section className="hero-section" id="top">
@@ -5,7 +7,7 @@ export function Hero() {
         <h1>
           Hello, I&apos;m <span>Umut.</span>
         </h1>
-        <p>I&apos;m a software engineer.</p>
+        <p><Words>I'm a software engineer.</Words></p>
         <div className="hero-actions" aria-label="Primary actions">
           <a className="button button-primary" href="#projects">
             View my work <span aria-hidden="true">&darr;</span>

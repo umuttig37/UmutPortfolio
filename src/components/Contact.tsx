@@ -1,4 +1,5 @@
 import { SectionHeading } from './SectionHeading'
+import { Words } from './Words'
 
 type ContactItem = {
   label: string
@@ -21,15 +22,15 @@ export function Contact() {
         text="Have a project in mind or a role on your team? Send me a message on LinkedIn."
       />
       <div className="contact-layout">
-        <div className="contact-links reveal-target" aria-label="Contact links">
+        <div className="contact-links" aria-label="Contact links">
           {contactLinks.map((link) => (
             link.href ? (
-              <a key={link.label} href={link.href} target="_blank" rel="noreferrer">
+              <a className="reveal-target" key={link.label} href={link.href} target="_blank" rel="noreferrer">
                 <span>{link.label}</span>
                 <strong>{link.value}</strong>
               </a>
             ) : (
-              <div className="contact-info-card" key={link.label}>
+              <div className="contact-info-card reveal-target" key={link.label}>
                 <span>{link.label}</span>
                 <strong>{link.value}</strong>
               </div>
@@ -38,10 +39,10 @@ export function Contact() {
         </div>
         <div className="contact-note reveal-target">
           <span>GitHub</span>
-          <h3>Curious about the code?</h3>
-          <p>You can find more of my work on GitHub.</p>
+          <h3><Words>Curious about the code?</Words></h3>
+          <p><Words>You can find more of my work on GitHub.</Words></p>
           <a className="button" href="https://github.com/umuttig37" target="_blank" rel="noreferrer">
-            Open GitHub profile
+            <span>Open GitHub profile</span>
           </a>
         </div>
       </div>

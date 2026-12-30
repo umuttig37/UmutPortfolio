@@ -1,3 +1,5 @@
+import { Words } from './Words'
+
 const skills = [
   { label: 'HTML', icon: 'html5' },
   { label: 'JavaScript', icon: 'javascript' },
@@ -27,12 +29,12 @@ export function About() {
             <path d="M130 32c38 0 58 25 58 64s-20 66-58 66-58-27-58-66 20-64 58-64Z" />
             <path d="M74 154c-27 14-42 20-48 36-5 13-5 28-3 42 27 17 64 25 107 25s80-8 107-25c2-14 2-29-3-42-6-16-21-22-48-36" />
           </svg>
-          <p>
+          <p><Words>
             I’m Umut, a full-stack developer and entrepreneur based in Finland. I graduated from Metropolia University of Applied Sciences with a Bachelor of Engineering in ICT, specialising in Software Engineering. Over the past few years, I’ve worked in software development across healthcare, logistics and e-commerce, both as part of a team and independently.
-          </p>
-          <p>
+          </Words></p>
+          <p><Words>
             I enjoy working across the entire development process, from designing databases and building APIs to creating user interfaces and automating everyday tasks. My background in entrepreneurship and sales has also shaped the way I approach software development. I naturally find myself thinking about how people will use what I build and what value it brings to the business.
-          </p>
+          </Words></p>
         </div>
 
         <div className="skill-card-grid reveal-target" aria-label="Technical skills">

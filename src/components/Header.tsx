@@ -30,6 +30,10 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <a className="identity" href="#top" aria-label="Umut Efe Uygur, home">
+        <span>Umut Efe Uygur</span>
+        <span>Finland</span>
+      </a>
       <nav aria-label="Main navigation">
         {navItems.map((item) => (
           <a

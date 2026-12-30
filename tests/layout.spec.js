@@ -48,9 +48,15 @@ test('portfolio smooth scrolling and project details', async ({page}) => {
     await expect.poll(() => target.evaluate(el => el.getBoundingClientRect().top)).not.toBe(before)
     await expect.poll(() => target.evaluate(el => Math.abs(el.getBoundingClientRect().top - 70))).toBeLessThan(2)
   }
-  const details = page.locator('.project-decision').first()
-  await details.locator('summary').click()
-  await expect(details.locator('p')).toBeVisible()
+  for (const details of await page.locator('.project-decision').all()) {
+    const toggle = details.getByRole('button')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(details.locator('.decision-answer')).toHaveCSS('opacity', '1')
+    await expect(details.locator('p')).toBeVisible()
+    await toggle.press('Enter')
+    await expect(details.locator('p')).toBeHidden()
+  }
 })
 
 test('portfolio navigation, project links and images', async ({page}) => {
@@ -66,6 +72,7 @@ test('portfolio navigation, project links and images', async ({page}) => {
   await page.goForward()
   await expect(active).toHaveText('Projects')
   await expect(page.locator('.project-links a[href*="github.com"]')).toHaveCount(4)
+  await expect(page.getByRole('link', {name:'Vybe on GitHub'})).toHaveAttribute('href', 'https://github.com/umuttig37/Vybe')
   await expect(page.locator('a[href*="linkedin.com/in/"]')).toHaveCount(1)
   await expect(page.locator('.project-links a[href="https://suomenpaperitukku.fi/"]')).toHaveCount(1)
   const images = page.locator('.project-preview img')
