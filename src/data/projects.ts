@@ -1,54 +1,66 @@
-export type ProjectStatus = 'live' | 'case-study' | 'planned'
-
 export type Project = {
   title: string
   type: string
-  status: ProjectStatus
+  image: string
+  alt: string
   summary: string
-  role?: string
-  focus: string[]
   tech: string[]
-  links?: {
-    label: string
-    href: string
-  }[]
-  notes?: string
+  repo?: string
+  live: string
+  customerDemo?: string
+  calculator?: string
 }
 
 export const projects: Project[] = [
   {
+    title: 'UmutConnect',
+    type: 'Social media app',
+    image: 'umutconnect',
+    alt: 'Home feed with a post composer, trending topics and suggested profiles',
+    summary: 'I built UmutConnect to try out a social feed in React. You can follow people, reply to posts and chat in your inbox. Posts and settings stay in your browser.',
+    tech: ['React', 'TypeScript', 'Vite', 'Local storage'],
+    repo: 'UmutConnect',
+    live: `${import.meta.env.BASE_URL}demos/umutconnect/index.html`,
+  },
+  {
+    title: 'KajoChat',
+    type: 'Messaging app',
+    image: 'kajochat',
+    alt: 'KajoChat inbox with a conversation open beside the message list',
+    summary: 'I wanted to be able to switch chats halfway through a reply without losing it. KajoChat keeps a separate draft for each conversation and each demo user.',
+    tech: ['React', 'TypeScript', 'IndexedDB'],
+    repo: 'KajoChat',
+    live: `${import.meta.env.BASE_URL}demos/kajochat/index.html`,
+  },
+  {
+    title: 'IT Support Portal',
+    type: 'Ticket & asset management',
+    image: 'it-support',
+    alt: 'IT support queue with ticket priorities, assigned devices and case details',
+    summary: 'When someone reports a laptop problem, the support team can see which device they use and what’s already been tried. Refreshing the demo restores the sample tickets.',
+    live: `${import.meta.env.BASE_URL}demos/it-support/index.html`,
+    repo: 'IT-support-ticket-and-asset-management-system',
+    tech: ['React', 'TypeScript', 'Node.js', 'Express', 'Tailwind CSS'],
+  },
+  {
     title: 'Levoro',
-    type: 'Real business / vehicle transport platform',
-    status: 'case-study',
-    summary:
-      'A vehicle transport platform for handling customer orders, driver workflows and day-to-day admin work. My work has included pricing logic, order statuses, dashboard features and practical UI improvements.',
-    role:
-      'I work on Levoro as a product owner and developer, helping shape the product while developing its business logic, order flow and admin and driver features.',
-    focus: ['Order workflow', 'Admin tools', 'Driver views', 'Pricing logic'],
-    tech: ['Python', 'Flask', 'SQLite/PostgreSQL', 'HTML', 'CSS', 'JavaScript', 'Jinja2'],
-    notes:
-      'The operational backend is not publicly hosted, so the project is presented as a case study.',
+    type: 'Vehicle transport · Case study',
+    image: 'levoro',
+    alt: 'Levoro order dashboard showing fictional transport orders',
+    summary: 'As product owner and developer, I worked on transport pricing, the booking flow and the tools drivers and admins use to manage orders. Book a demo transport, change its status in the admin view and see the update in your orders. Demo orders stay in this browser.',
+    live: `${import.meta.env.BASE_URL}demos/levoro/index.html`,
+    customerDemo: `${import.meta.env.BASE_URL}demos/levoro/customer.html`,
+    calculator: `${import.meta.env.BASE_URL}demos/levoro/calculator.html`,
+    tech: ['Python', 'Flask', 'Jinja2', 'SQL'],
   },
   {
-    title: 'Duunex',
-    type: 'Marketplace / full stack web app',
-    status: 'live',
-    summary:
-      'A service marketplace I am developing around authentication, listings and the steps between finding a service and getting in touch. It is a practical full stack project built around real marketplace interactions.',
-    focus: ['Authentication', 'Listings', 'User flows', 'Marketplace UI'],
-    tech: ['Next.js', 'TypeScript', 'Supabase/Firebase', 'Tailwind', 'Modern frontend stack'],
-    links: [
-      { label: 'View repository', href: 'https://github.com/umuttig37/duunex' },
-    ],
-  },
-  {
-    title: 'Suomenpaperitukku / SaniteettiSivu',
-    type: 'Real business website',
-    status: 'case-study',
-    summary:
-      'A business website and product catalogue for paper and sanitary supplies. The work combines clear product presentation with a straightforward contact and order enquiry flow.',
-    focus: ['Catalog structure', 'Contact flow', 'Business content', 'Frontend polish'],
-    tech: ['React', 'Vite', 'TypeScript', 'Node/Express', 'Nodemailer'],
-    links: [{ label: 'View repository', href: 'https://github.com/umuttig37/SaniteettiSivu' }],
+    title: 'Suomen Paperitukku',
+    type: 'Product catalogue',
+    image: 'paperitukku',
+    alt: 'Suomen Paperitukku storefront with product search and delivery options',
+    summary: 'A Finnish catalogue for businesses ordering paper and hygiene supplies. Customers can browse by category, search for products and send an order enquiry.',
+    tech: ['React', 'TypeScript', 'Vite'],
+    repo: 'SaniteettiSivu',
+    live: 'https://suomenpaperitukku.fi/',
   },
 ]

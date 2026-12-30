@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="fi">
+
+<head><meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'"><script src="addresses.js"></script><script src="booking.js"></script><script src="routes.js"></script><script src="demo.js"></script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Levoro - Vahvista tilaus</title>
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="static/css/confirm.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="static/vendor/symbols/outlined.css"
+        rel="stylesheet" />
+
+    <!-- Flatpickr Date/Time Picker -->
+    <link rel="stylesheet" href="static/vendor/flatpickr.min.css">
+    <script src="static/vendor/flatpickr.min.js"></script>
+    <script src="static/vendor/fi.js"></script>
+
+    <!-- Main CSS (for header styles) -->
+    <link rel="stylesheet" href="static/css/main.css" />
+
+    <style>
+        /* ===== BASE STYLES ===== */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at top center, #f8fafc 0%, #eff6ff 40%, #f3f6fa 100%);
+            min-height: 100vh;
+        }
+
+        /* Header z-index fix */
+        .header-wizard {
+            z-index: 99999;
+            background: white;
+        }
+
+        /* ===== BUTTON STYLES ===== */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--tw-gradient-stops));
+            background-size: 200% 200%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-gradient:hover {
+            background-position: 100% 0;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-gradient:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        /* ===== STEP NAVIGATION ===== */
+        .step-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            border-radius: 9999px;
+            background: transparent;
+        }
+
+        .step-connector {
+            display: none;
+        }
+
+        .step-item.active {
+            background: white;
+            color: #1e40af;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-item.active .step-number {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+        }
+
+        .step-item.completed {
+            color: #059669;
+        }
+
+        .step-item.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-item.clickable {
+            cursor: pointer;
+        }
+
+        .step-item.clickable:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: #3b82f6;
+        }
+
+        .step-item.clickable:hover .step-number {
+            transform: scale(1.05);
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.6875rem;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .step-label {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .step-label {
+                display: none;
+            }
+
+            .step-item {
+                padding: 0.375rem;
+            }
+        }
+
+        /* ===== CHECKBOX ANIMATION ===== */
+        input[type="checkbox"] {
+            transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        input[type="checkbox"]:active {
+            transform: scale(0.9);
+        }
+
+        input[type="checkbox"]:checked {
+            animation: checkPop 0.2s ease-out;
+        }
+
+        @keyframes checkPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ===== FORM INPUT STYLES ===== */
+        .wizard-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 2.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            background: rgba(249, 250, 251, 0.5);
+            font-size: 0.9375rem;
+            color: #0f172a;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .wizard-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .wizard-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-group:focus-within .input-icon {
+            color: #3b82f6;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* ===== MATERIAL ICON FILLED ===== */
+        .icon-filled {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* ===== AUTOCOMPLETE STYLES ===== */
+        .ac-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            z-index: 1000;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .ac-list.show {
+            display: block;
+        }
+
+        .ac-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            color: #334155;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ac-item:last-child {
+            border-bottom: none;
+        }
+
+        .ac-item:hover,
+        .ac-item.active {
+            background: #f8fafc;
+            color: #2563eb;
+            padding-left: 20px;
+        }
+
+        .ac-item.saved-address {
+            border-left: 3px solid #2563eb;
+            background: #f8fafc;
+        }
+
+        .ac-item.saved-address:hover {
+            background: #eff6ff;
+        }
+
+        /* ===== LOADING & SPINNER ===== */
+        .ac-loading {
+            padding: 12px;
+            color: #64748b;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e0e0e0;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== CHECKBOX STYLES ===== */
+        .wizard-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .wizard-checkbox:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .wizard-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .wizard-checkbox:hover input[type="checkbox"] {
+            transform: scale(1.1);
+        }
+
+        /* ===== DATE/TIME PICKER ===== */
+        .datetime-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .datetime-input {
+            position: relative;
+        }
+
+        .datetime-input input {
+            width: 100%;
+            padding: 0.875rem 0.875rem 0.875rem 2.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            background: white;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .datetime-input input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .datetime-input .input-icon {
+            color: #10b981;
+        }
+
+        /* ===== FLATPICKR CUSTOM THEME ===== */
+        .flatpickr-calendar {
+            font-family: 'Inter', sans-serif;
+            border-radius: 1rem;
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.03);
+            border: none;
+            overflow: hidden;
+            width: 320px;
+        }
+
+        .flatpickr-calendar.arrowTop:before,
+        .flatpickr-calendar.arrowTop:after,
+        .flatpickr-calendar.arrowBottom:before,
+        .flatpickr-calendar.arrowBottom:after {
+            display: none;
+        }
+
+        .flatpickr-months {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            padding: 1rem;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            background: transparent;
+            height: auto;
+        }
+
+        .flatpickr-current-month {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            padding: 0;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            background: transparent;
+            color: white;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            transition: background 0.2s;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .flatpickr-current-month input.cur-year {
+            color: white;
+            font-weight: 600;
+        }
+
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            color: white;
+            fill: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flatpickr-months .flatpickr-prev-month:hover,
+        .flatpickr-months .flatpickr-next-month:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .flatpickr-months .flatpickr-prev-month svg,
+        .flatpickr-months .flatpickr-next-month svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .flatpickr-innerContainer {
+            padding: 0.75rem;
+        }
+
+        .flatpickr-weekdays {
+            background: transparent;
+            padding: 0.5rem 0;
+        }
+
+        span.flatpickr-weekday {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .flatpickr-days {
+            width: 100%;
+        }
+
+        .dayContainer {
+            width: 100%;
+            min-width: 100%;
+            max-width: 100%;
+        }
+
+        .flatpickr-day {
+            color: #334155;
+            font-weight: 500;
+            border-radius: 0.5rem;
+            height: 40px;
+            line-height: 40px;
+            margin: 0;
+            width: 14.2857143%;
+            max-width: none;
+            transition: all 0.15s ease;
+        }
+
+        .flatpickr-day:hover {
+            background: #eff6ff;
+            border-color: transparent;
+        }
+
+        .flatpickr-day.today {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .flatpickr-day.today:hover {
+            background: #dbeafe;
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            border-color: transparent;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .flatpickr-day.flatpickr-disabled,
+        .flatpickr-day.prevMonthDay,
+        .flatpickr-day.nextMonthDay {
+            color: #cbd5e1;
+        }
+
+        .flatpickr-day.flatpickr-disabled:hover {
+            background: transparent;
+            cursor: not-allowed;
+        }
+
+        /* Time picker styling */
+        .flatpickr-time {
+            border-top: 1px solid #e2e8f0;
+            padding: 0.75rem;
+            max-height: none;
+        }
+
+        .flatpickr-time input {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: #1e293b;
+        }
+
+        .flatpickr-time .numInputWrapper {
+            width: 80px;
+        }
+
+        .flatpickr-time .numInputWrapper:hover {
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+        }
+
+        .flatpickr-time-separator {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .flatpickr-am-pm {
+            font-weight: 600;
+            color: #2563eb;
+            background: #eff6ff;
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.75rem;
+        }
+
+        .flatpickr-am-pm:hover {
+            background: #dbeafe;
+        }
+
+        /* Custom clear button in footer */
+        .flatpickr-calendar .flatpickr-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .flatpickr-calendar .flatpickr-footer button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .flatpickr-calendar .flatpickr-clear-btn {
+            color: #64748b;
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        .flatpickr-calendar .flatpickr-clear-btn:hover {
+            color: #ef4444;
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        .flatpickr-calendar .flatpickr-today-btn {
+            color: white;
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            border: none;
+        }
+
+        .flatpickr-calendar .flatpickr-today-btn:hover {
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* ===== SAVED ADDRESSES ACCORDION ===== */
+        .saved-addresses-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .saved-addresses-toggle:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+            transform: translateY(-1px);
+        }
+
+        .saved-addresses-toggle .toggle-icon {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .saved-addresses-toggle.open .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .saved-addresses-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .saved-addresses-content.open {
+            max-height: 300px;
+            padding-top: 0.5rem;
+        }
+
+        /* ===== CARD ANIMATIONS ===== */
+        .wizard-card {
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .wizard-card-stagger-1 {
+            animation-delay: 0.1s;
+        }
+
+        .wizard-card-stagger-2 {
+            animation-delay: 0.2s;
+        }
+
+        .wizard-card-stagger-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+        .error-message {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        /* ===== CUSTOM VALIDATION STYLES ===== */
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+            animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        .error-text {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 0.375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-weight: 500;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(2px, 0, 0);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0);
+            }
+        }
+
+        /* ===== CONFIRM PAGE GRID ===== */
+        .confirm-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .confirm-grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .step-nav {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .step-item {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            .step-item:not(:last-child)::after {
+                display: none;
+            }
+
+            .step-number {
+                width: 28px;
+                height: 28px;
+                font-size: 0.75rem;
+            }
+
+            .datetime-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .step-item span:not(.step-number) {
+                display: none;
+            }
+        }
+    </style>
+    
+<link rel="stylesheet" href="static/vendor/leaflet.css" crossorigin="" />
+<style>
+    .trip-card {
+        background: white;
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        transition: all 0.2s;
+    }
+
+    .trip-card:hover {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .trip-card--return {
+        border-color: #fde68a;
+    }
+
+    .route-timeline {
+        position: relative;
+    }
+
+    .route-timeline::before {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 18px;
+        bottom: 18px;
+        width: 2px;
+        background: linear-gradient(to bottom, #3b82f6, #10b981);
+    }
+
+    .trip-card--return .route-timeline::before {
+        background: linear-gradient(to bottom, #f59e0b, #10b981);
+    }
+
+    .route-point {
+        display: flex;
+        gap: 12px;
+        padding-bottom: 16px;
+    }
+
+    .route-point:last-child {
+        padding-bottom: 0;
+    }
+
+    .route-marker {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 3px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .route-marker--start {
+        background: #3b82f6;
+    }
+
+    .route-marker--end {
+        background: #10b981;
+    }
+
+    .trip-card--return .route-marker--start {
+        background: #f59e0b;
+    }
+
+    .route-point-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .confirmation-map {
+        height: 200px;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        background: #f1f5f9;
+    }
+
+    .confirmation-map .leaflet-control-attribution {
+        display: none;
+    }
+
+    .distance-label {
+        background: transparent;
+        border: none;
+    }
+
+    .distance-text {
+        background: rgba(59, 130, 246, 0.95);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 1.5rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        white-space: nowrap;
+    }
+
+    .price-highlight {
+        background: linear-gradient(135deg, #f8fafc, #fff);
+    }
+
+    @media (max-width: 1024px) {
+        .confirm-grid-custom {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (min-width: 1025px) {
+        .confirm-grid-custom {
+            grid-template-columns: 1fr 380px;
+        }
+    }
+
+    /* Checkbox animation */
+    input[type="checkbox"] {
+        transition: transform 0.15s ease-in-out;
+    }
+
+    input[type="checkbox"]:checked {
+        animation: checkPop 0.2s ease-out;
+    }
+
+    @keyframes checkPop {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.15);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Section styling */
+    .section-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+    }
+
+    .section-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 1rem;
+    }
+</style>
+
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header header-wizard">
+        <div class="container">
+            <div class="header-inner">
+                <div class="brand">
+                    <a href="home.html" class="brand-link" aria-label="Etusivu">
+                        <img src="static/LevoroLogo.png" alt="" class="brand-logo">
+                    </a>
+                </div>
+
+                <button class="mobile-menu-toggle" aria-label="Avaa menu" id="mobile-menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <nav class="nav" id="nav-menu">
+                    <a href="home.html" class="nav-link">Etusivu</a>
+                    <a href="home.html#contact" class="nav-link">Yhteystiedot</a>
+                    
+                    <a href="customer.html" class="nav-link">Tilaukset</a>
+                    
+                    
+                    
+                    <span class="pill">Hei, Demo</span>
+                    <a class="nav-link" href="index.html">Kirjaudu ulos</a>
+                    
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="text-center mb-8 animate-fade-in opacity-0">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Vahvista tilaus
+            </h1>
+            <p class="text-slate-500 mt-2 text-base">
+                Tarkista tiedot ja lähetä tilaus
+            </p>
+        </div>
+
+        <!-- Step Navigation -->
+        <nav class="step-nav animate-fade-in-1 opacity-0">
+            
+            
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">1</span>
+                    <span>Nouto</span>
+                </div>
+                
+
+                
+                <div class="step-connector completed"></div>
+                
+                
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">2</span>
+                    <span>Toimitus</span>
+                </div>
+                
+
+                
+                <div class="step-connector completed"></div>
+                
+                
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">3</span>
+                    <span>Ajoneuvo</span>
+                </div>
+                
+
+                
+                <div class="step-connector completed"></div>
+                
+                
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">4</span>
+                    <span>Yhteystiedot</span>
+                </div>
+                
+
+                
+                <div class="step-connector completed"></div>
+                
+                
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">5</span>
+                    <span>Lisätiedot</span>
+                </div>
+                
+
+                
+                <div class="step-connector completed"></div>
+                
+                
+            
+               
+                <div class="step-item opacity-50 cursor-not-allowed">
+                    <span class="step-number">6</span>
+                    <span>Vahvistus</span>
+                </div>
+                
+
+                
+                
+        </nav>
+
+        <!-- Main Content Card -->
+        <div class="bg-surface-light rounded-2xl shadow-card p-6 md:p-8 wizard-card animate-slide-up">
+            
+
+            
+<div class="grid gap-6 confirm-grid-custom">
+    <!-- Left Column: Order Details -->
+    <div class="space-y-5">
+        <!-- Outbound Trip Card -->
+        <div class="trip-card">
+            <div class="flex items-center justify-between px-5 py-4 bg-slate-50 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-blue-600">directions_car</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900" data-field="trip_label"></div>
+                        
+                        <div class="text-sm text-slate-500"><span data-field="km"></span> km</div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5">
+                <div class="route-timeline">
+                    <div class="route-point">
+                        <div class="route-marker route-marker--start"></div>
+                        <div class="route-point-content">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Nouto</div>
+                            <div class="font-medium text-slate-900"><span data-field="pickup_address"></span></div>
+                            
+                            <div class="text-sm text-slate-500 mt-1"><span data-field="pickup_date_display"></span></div>
+                            
+                        </div>
+                    </div>
+                    <div class="route-point">
+                        <div class="route-marker route-marker--end"></div>
+                        <div class="route-point-content">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">Toimitus
+                            </div>
+                            <div class="font-medium text-slate-900"><span data-field="dropoff_address"></span></div>
+                            
+                            <div class="text-sm text-slate-500 mt-1"><span data-field="delivery_date_display"></span></div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 px-5 py-4 bg-slate-50 border-t border-slate-100">
+                <div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide mb-0.5">Rekisterinumero</div>
+                    <div class="font-bold text-slate-900 text-lg"><span data-field="reg_number"></span></div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide mb-0.5">Talvirenkaat</div>
+                    <div class="font-semibold text-slate-900" data-field="winter_tires"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Return Trip Card (if applicable) -->
+        
+
+        <div data-return hidden class="trip-card trip-card--return">
+            <div class="flex items-center justify-between px-5 py-4 bg-slate-50 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-orange-600">sync</span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900">Paluumatka</div>
+                        <div class="text-sm text-slate-500"><span data-field="km"></span> km</div>
+                    </div>
+                </div>
+                <span
+                    class="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">-30%
+                    Alennus</span>
+            </div>
+
+            <div class="p-5">
+                <div class="route-timeline">
+                    <div class="route-point">
+                        <div class="route-marker route-marker--start"></div>
+                        <div class="route-point-content">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Nouto</div>
+                            <div class="font-medium text-slate-900"><span data-field="dropoff_address"></span></div>
+
+                            <div class="text-sm text-slate-500 mt-1"><span data-field="return_pickup_display"></span></div>
+
+                        </div>
+                    </div>
+                    <div class="route-point">
+                        <div class="route-marker route-marker--end"></div>
+                        <div class="route-point-content">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">Toimitus
+                            </div>
+                            <div class="font-medium text-slate-900"><span data-field="pickup_address"></span></div>
+
+                            <div class="text-sm text-slate-500 mt-1"><span data-field="return_delivery_display"></span></div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 px-5 py-4 bg-slate-50 border-t border-slate-100">
+                <div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide mb-0.5">Rekisterinumero</div>
+                    <div class="font-bold text-slate-900 text-lg"><span data-field="return_reg_number"></span></div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide mb-0.5">Talvirenkaat</div>
+                    <div class="font-semibold text-slate-900"><span data-field="return_winter_tires"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="section-card">
+            <h3 class="section-title">Yhteystiedot</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <div class="text-xs text-slate-400 uppercase tracking-wide mb-2">Tilaaja</div>
+                    <div class="font-bold text-slate-900 text-lg"><span data-field="orderer_name"></span></div>
+                    <div class="text-slate-600 mt-1"><span data-field="orderer_email"></span></div>
+                    <div class="text-slate-600"><span data-field="orderer_phone"></span></div>
+                </div>
+                
+                <div>
+                    <div class="text-xs text-amber-600 uppercase tracking-wide mb-2">Asiakas (vastaanottaja)</div>
+                    <div class="font-bold text-slate-900 text-lg"><span data-field="customer_name"></span></div>
+                    <div class="text-slate-600 mt-1"><span data-field="customer_phone"></span></div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Direct to Customer Flag -->
+        
+
+        <!-- Additional Info -->
+        
+        <div class="section-card">
+            <h3 class="section-title">Lisätiedot</h3>
+            <p class="text-slate-700 whitespace-pre-wrap leading-relaxed"><span data-field="additional_info"></span></p>
+        </div>
+        
+    </div>
+
+    <!-- Right Column: Map & Pricing -->
+    <div class="space-y-5">
+        <!-- Map -->
+        <div class="section-card">
+            <h3 class="section-title">Reitti kartalla</h3>
+            <div id="confirmation_map" class="confirmation-map"></div>
+        </div>
+
+        <!-- Pricing Card -->
+        
+        <div class="section-card price-highlight sticky top-32">
+            <h3 class="section-title">Hinta</h3>
+
+            <!-- Price Breakdown -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center py-3 border-b border-slate-200">
+                    <div>
+                        <div class="font-semibold text-slate-900" data-field="trip_label"></div>
+                        <div class="text-sm text-slate-500"><span data-field="km"></span> km</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-slate-900 text-lg"><span data-field="net"></span> &euro;</div>
+                        
+                    </div>
+                </div>
+
+                
+                <div data-return hidden>
+                    <div class="flex justify-between items-center py-3 border-b border-slate-200">
+                        <div>
+                            <div class="font-semibold text-slate-900">Paluumatka (-30 %)</div>
+                            <div class="text-sm text-slate-500"><span data-field="km"></span> km</div>
+                        </div>
+                        <div class="text-right">
+                            <strong><span data-field="return_net"></span> &euro;</strong>
+                            <div class="text-sm text-slate-500"><s><span data-field="net"></span> &euro;</s></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="text-center pt-6 pb-4">
+                <div
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-700 rounded-full text-sm font-semibold mb-3">
+                    <span data-field="total_km"></span> km yhteens&auml;
+                </div>
+                <div class="text-4xl font-extrabold text-slate-900 mb-1"><span data-field="total_net"></span> &euro;</div>
+                
+                <div class="text-sm text-slate-500">
+                    ALV 25,5%: <span data-field="vat"></span> &euro; | Sis. ALV: <span data-field="gross"></span> &euro;
+                </div>
+            </div>
+
+            <!-- Discount Summary -->
+            
+
+            <!-- Error Message -->
+            
+        </div>
+        
+
+    </div>
+</div>
+
+<!-- Terms and Submit -->
+<form method="POST" class="mt-8" id="orderConfirmForm" novalidate>
+
+
+    <div class="flex gap-4">
+        <a href="step5.html"
+            class="btn-secondary px-6 py-4 border border-slate-200 rounded-xl text-slate-600 font-semibold hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Takaisin
+        </a>
+        <button type="submit"
+            class="btn-gradient flex-1 inline-flex justify-center items-center rounded-xl from-secondary to-emerald-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-emerald-500/30 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            id="submitOrderBtn" >
+            <span class="btn-text">Vahvista demotilaus</span>
+            <span class="btn-spinner hidden items-center gap-2">
+                <svg class="animate-spin" viewBox="0 0 24 24" width="20" height="20">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none"
+                        stroke-dasharray="31.4 31.4" stroke-linecap="round"></circle>
+                </svg>
+                Lähetetään...
+            </span>
+        </button>
+    </div>
+
+    
+</form>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-background-dark text-white pt-12 pb-12 mt-auto relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent">
+        </div>
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-sm text-slate-400">© 2026 Levoro - Tiyouba Oy</p>
+        </div>
+    </footer>
+
+    
+<script src="static/vendor/leaflet.js" crossorigin=""></script>
+<script>
+    // Form submission handling
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('orderConfirmForm');
+        const submitBtn = document.getElementById('submitOrderBtn');
+
+
+        if (form && submitBtn) {
+            form.addEventListener('submit', function (e) {
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.querySelectorAll('.btn-text').forEach(el => el.classList.add('hidden'));
+                submitBtn.querySelector('.btn-spinner').classList.remove('hidden');
+                submitBtn.querySelector('.btn-spinner').classList.add('inline-flex');
+            });
+        }
+
+        // Initialize map
+        initConfirmationMap();
+    });
+
+    function initConfirmationMap() {
+        const mapEl = document.getElementById('confirmation_map');
+        if (!mapEl || !window.L) return;
+
+        const map = L.map('confirmation_map', {
+            zoomControl: false,
+            dragging: false,
+            touchZoom: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false
+        });
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        map.setView([61.9241, 25.7482], 5);
+
+        showDemoRoute(map, demoDraft.pickup, demoDraft.dropoff);
+    }
+</script>
+<!-- Global Form Validation with Toast Messages -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const forms = document.querySelectorAll('form');
+
+            forms.forEach(form => {
+                form.addEventListener('submit', (e) => {
+                    let isValid = true;
+                    let firstInvalid = null;
+                    let errorMessages = [];
+
+                    const inputs = form.querySelectorAll('input, select, textarea');
+
+                    inputs.forEach(input => {
+                        if (input.type === 'hidden' || input.disabled) return;
+                        if (input.offsetParent === null) return;
+
+                        clearError(input);
+
+                        if (!input.checkValidity()) {
+                            let message = getValidationMessage(input);
+
+                            if (!errorMessages.includes(message)) {
+                                errorMessages.push(message);
+                            }
+
+                            showError(input);
+                            isValid = false;
+                            if (!firstInvalid) firstInvalid = input;
+                        }
+                    });
+
+                    if (!isValid) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        if (errorMessages.length > 0) {
+                            showToast(errorMessages[0], 'warning');
+                        }
+
+                        if (firstInvalid) {
+                            firstInvalid.focus();
+                            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                });
+
+                form.querySelectorAll('input, select, textarea').forEach(input => {
+                    input.addEventListener('input', () => clearError(input));
+                    input.addEventListener('change', () => clearError(input));
+                });
+            });
+
+            function getValidationMessage(input) {
+                if (input.validity.valueMissing) {
+                    const label = input.closest('.group')?.querySelector('label')?.textContent?.replace('*', '').replace('(valinnainen)', '').trim()
+                        || input.placeholder
+                        || 'Tämä kenttä';
+                    return `${label} on pakollinen`;
+                } else if (input.validity.typeMismatch && input.type === 'email') {
+                    return 'Syötä kelvollinen sähköpostiosoite';
+                } else if (input.validity.typeMismatch && input.type === 'tel') {
+                    return 'Syötä kelvollinen puhelinnumero';
+                } else if (input.validity.patternMismatch) {
+                    return input.title || 'Tarkista kentän muoto';
+                } else if (input.validity.tooShort) {
+                    return `Vähintään ${input.minLength} merkkiä vaaditaan`;
+                } else if (input.validity.tooLong) {
+                    return `Enintään ${input.maxLength} merkkiä sallittu`;
+                }
+                return 'Tarkista kentän arvo';
+            }
+
+            function showError(input) {
+                input.classList.add('input-error', 'border-red-400', 'ring-2', 'ring-red-100');
+            }
+
+            function clearError(input) {
+                input.classList.remove('input-error', 'border-red-400', 'ring-2', 'ring-red-100');
+            }
+        });
+    </script>
+
+    <!-- Toast notification container and function -->
+    <div id="toast-container"
+        style="position:fixed;top:80px;right:20px;z-index:999999;display:flex;flex-direction:column;gap:10px;"></div>
+    <script>
+        window.showToast = function (message, type = 'error') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colors = {
+                error: { bg: '#ef4444', icon: 'error' },
+                success: { bg: '#10b981', icon: 'check_circle' },
+                warning: { bg: '#f59e0b', icon: 'warning' },
+                info: { bg: '#3b82f6', icon: 'info' }
+            };
+            const { bg, icon } = colors[type] || colors.error;
+
+            toast.style.cssText = `
+                display:flex;align-items:center;gap:10px;padding:14px 20px;
+                background:${bg};color:white;border-radius:10px;
+                box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:14px;font-weight:500;
+                transform:translateX(120%);transition:transform 0.3s ease;max-width:360px;
+            `;
+            toast.innerHTML = `<span class="material-symbols-outlined" style="font-size:20px;">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => { toast.style.transform = 'translateX(0)'; });
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        };
+    </script>
+</body>
+
+</html>

@@ -18,7 +18,7 @@ export function Contact() {
     <section className="contact-section section-shell" id="contact">
       <SectionHeading
         title="Contact"
-        text="I am open to junior developer roles, project work and conversations about building useful software. GitHub is the easiest place to reach me for now."
+        text="I&apos;m looking for a junior developer role in Finland. You can reach me on LinkedIn."
       />
       <div className="contact-layout">
         <div className="contact-links reveal-target" aria-label="Contact links">
@@ -37,10 +37,10 @@ export function Contact() {
           ))}
         </div>
         <div className="contact-note reveal-target">
-          <span>Let&apos;s talk</span>
-          <h3>Have something in mind?</h3>
+          <span>GitHub</span>
+          <h3>Curious about the code?</h3>
           <p>
-            Whether it is a junior role, a practical web project or simply a question about my work, feel free to start a conversation on GitHub.
+            My GitHub profile has the source code for the projects here, along with smaller apps and coursework.
           </p>
           <a className="button" href="https://github.com/umuttig37" target="_blank" rel="noreferrer">
             Open GitHub profile

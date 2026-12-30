@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import './App.css'
 import { About } from './components/About'
 import { Background } from './components/Background'
@@ -8,6 +9,16 @@ import { Projects } from './components/Projects'
 import { ScrollReveal } from './components/ScrollReveal'
 
 function App() {
+  useLayoutEffect(() => {
+    function scrollToSection() {
+      const section = window.location.hash.slice(1)
+      if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'instant' })
+    }
+    scrollToSection()
+    window.addEventListener('popstate', scrollToSection)
+    return () => window.removeEventListener('popstate', scrollToSection)
+  }, [])
+
   return (
     <>
       <ScrollReveal />

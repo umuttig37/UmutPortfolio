@@ -1,45 +1,36 @@
 import type { Project } from '../data/projects'
 
-const statusLabels: Record<Project['status'], string> = {
-  live: 'In progress',
-  'case-study': 'Case study',
-  planned: 'Coming soon',
-}
-
 export function ProjectCard({ project }: { project: Project }) {
+  const image = `${import.meta.env.BASE_URL}projects/${project.image}.jpg`
+
   return (
-    <article className={`project-card project-${project.status} reveal-target`}>
-      <div className="project-marker">
-        <strong aria-hidden="true">{project.title.slice(0, 2)}</strong>
-        <span>{statusLabels[project.status]}</span>
-      </div>
+    <article className="project-card reveal-target">
+      <a className="project-preview" href={image} target="_blank" rel="noreferrer"
+        aria-label={`Open full screenshot of ${project.title}`}>
+        <img src={image} alt={project.alt} width="1360" height="850" loading="lazy" />
+      </a>
       <div className="project-body">
-        <div className="project-meta">
-          <span>{project.type}</span>
-        </div>
         <h3>{project.title}</h3>
+        <strong>{project.type}</strong>
         <p>{project.summary}</p>
-        {project.role ? <p className="project-role">{project.role}</p> : null}
-        <div className="project-focus" aria-label={`${project.title} focus areas`}>
-          {project.focus.map((item) => (
-            <span key={item}>{item}</span>
-          ))}
+        <p className="project-tech">{project.tech.join(' · ')}</p>
+        <div className="project-links">
+          <a href={project.live} target="_blank" rel="noreferrer">
+            {project.customerDemo ? 'Admin demo' : 'Live site'}
+          </a>
+          {project.customerDemo && (
+            <a href={project.customerDemo} target="_blank" rel="noreferrer">Customer demo</a>
+          )}
+          {project.calculator && (
+            <a href={project.calculator} target="_blank" rel="noreferrer">Price calculator</a>
+          )}
+          {project.repo && (
+            <a href={`https://github.com/umuttig37/${project.repo}`} target="_blank" rel="noreferrer"
+              aria-label={`${project.title} on GitHub`}>GitHub</a>
+          )}
+          <a href={image} target="_blank" rel="noreferrer"
+            aria-label={`View ${project.title} screenshot`}>View screenshot</a>
         </div>
-        <div className="tech-list" aria-label={`${project.title} technologies`}>
-          {project.tech.map((tech) => (
-            <span key={tech}>{tech}</span>
-          ))}
-        </div>
-        {project.notes ? <p className="project-note">{project.notes}</p> : null}
-        {project.links?.length ? (
-          <div className="project-links">
-            {project.links.map((link) => (
-              <a key={link.label} href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        ) : null}
       </div>
     </article>
   )

@@ -11,23 +11,20 @@ export function Header() {
   const [activeSection, setActiveSection] = useState<(typeof navItems)[number]['href']>('#top')
 
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.querySelector<HTMLElement>(item.href))
-      .filter((section): section is HTMLElement => section !== null)
+    const sections = navItems.map(({ href }) => document.getElementById(href.slice(1)))
+    function updateSection() {
+      const index = sections.findLastIndex(section =>
+        section && section.getBoundingClientRect().top <= Math.max(80, window.innerHeight * 0.25))
+      setActiveSection(navItems[Math.max(index, 0)].href)
+    }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSection = entries.find((entry) => entry.isIntersecting)
-        if (visibleSection) {
-          setActiveSection(`#${visibleSection.target.id}` as (typeof navItems)[number]['href'])
-        }
-      },
-      { rootMargin: '-20% 0px -65%', threshold: 0 },
-    )
-
-    sections.forEach((section) => observer.observe(section))
-
-    return () => observer.disconnect()
+    updateSection()
+    window.addEventListener('scroll', updateSection, { passive: true })
+    window.addEventListener('resize', updateSection)
+    return () => {
+      window.removeEventListener('scroll', updateSection)
+      window.removeEventListener('resize', updateSection)
+    }
   }, [])
 
   return (

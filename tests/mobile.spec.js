@@ -1,0 +1,56 @@
+import { test, expect, button, demo } from './fixture.js'
+
+test.use({ hasTouch: true, viewport: {width: 360, height: 800} })
+
+test('touch: admin filter, open and sample rounding', async ({page:p}) => {
+  await demo(p,'levoro/index')
+  await p.evaluate(()=>localStorage.setItem('levoro:demo:v2:order:12345678','{bad'))
+  await p.reload({waitUntil:'domcontentloaded'})
+  await expect(p.locator('.order-row')).toHaveCount(6)
+  await p.fill('#searchInput','DEM-101')
+  await expect(p.locator('.order-row:visible')).toHaveCount(1)
+  await p.locator('.order-row:visible a').tap()
+  await expect(p.locator('h1')).toHaveText('Tilaus #1001')
+  await expect(p.locator('[name=price_gross]')).toHaveValue('370.23')
+  await demo(p,'levoro/customer')
+  await expect(p.locator('.mobile-order-card:visible').filter({hasText:'#1001'})).toContainText('370,23')
+})
+
+test('touch: mobile ticker and chat navigation', async ({page:p})=>{
+  await demo(p,'umutconnect/index')
+  await button(p,'Explore').tap()
+  await expect(p.getByLabel('Search UmutConnect')).toBeVisible()
+  await demo(p,'kajochat/index')
+  await p.locator('.conversation-row').first().tap()
+  await expect(button(p,'Back to conversations')).toBeInViewport()
+  await button(p,'Back to conversations').tap()
+  await expect(p.locator('.conversation-row').first()).toBeInViewport()
+})
+
+test('return disabled and double confirmation', async ({page:p})=>{
+  await demo(p,'levoro/step1')
+  const toggle = p.locator('label').filter({hasText:'Paluuajo'}).first()
+  await toggle.tap()
+  await p.locator('button[type=submit]').last().tap()
+  await p.locator('[value=continue]').tap()
+  await p.fill('#return_reg_number','DEF123')
+  await p.click('[value=back]')
+  await p.click('[value=back]')
+  await expect(p.locator('[name=paluu_auto]')).toBeChecked()
+  await toggle.tap()
+  await p.locator('button[type=submit]').last().tap()
+  await p.click('[value=continue]')
+  await expect(p.locator('#reg_number')).toBeVisible()
+  await expect(p.locator('#return_reg_number')).toHaveCount(0)
+  for(const name of ['step4','step5','confirm']) {
+    await p.locator('button[type=submit]').last().tap()
+    await p.waitForURL('**/'+name+'.html',{waitUntil:'domcontentloaded'})
+  }
+  await expect(p.locator('[data-field=gross]')).toHaveText('185,11')
+  await p.locator('#submitOrderBtn').tap()
+  await p.locator('#orderConfirmForm').evaluate(form=>form.requestSubmit())
+  await expect(p.locator('#orderConfirmForm [role=status]')).toContainText('vahvistettu')
+  await p.reload({waitUntil:'domcontentloaded'})
+  await p.waitForURL('**/step1.html?check=1')
+  expect(await p.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('levoro:demo:v2:order:')))).toHaveLength(1)
+})

@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html class="light" lang="fi">
+
+<head><meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'"><script src="booking.js"></script><script src="routes.js"></script><script src="demo.js"></script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="description" content="Levoro Admin - Tilauksen hallinta ja seuranta.">
+    <title>Levoro Admin - Tilaus #1005</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="static/vendor/symbols/outlined.css"
+        rel="stylesheet" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="static/vendor/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="static/css/admin-order.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Hide global scrollbar */
+        body::-webkit-scrollbar,
+        html::-webkit-scrollbar {
+            display: none;
+        }
+
+        body,
+        html {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .flash-message {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .flash-message.success {
+            background-color: #10b981;
+        }
+
+        .flash-message.error {
+            background-color: #ef4444;
+        }
+
+        .flash-message.warning {
+            background-color: #f59e0b;
+        }
+
+        .flash-message.info {
+            background-color: #3b82f6;
+        }
+
+        .status-btn {
+            transition: all 0.2s ease;
+        }
+
+        .status-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #order-map {
+            width: 100%;
+            height: 100%;
+            min-height: 180px;
+            border-radius: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-slate-900 antialiased">
+
+    <!-- Flash Messages -->
+    
+    
+    
+
+    <!-- Top Navigation -->
+    <header
+        class="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#101a22]/80 backdrop-blur-md">
+        <!-- Top Row: Logo & Main Nav -->
+        <div class="flex items-center justify-between px-6 py-3 lg:px-10 w-full max-w-[1440px] mx-auto">
+            <a href="home.html" class="flex items-center gap-4">
+                <img src="static/LevoroLogo.png" alt="Levoro" class="h-20 w-auto">
+            </a>
+            <div class="flex flex-1 justify-end gap-8">
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex items-center gap-2">
+
+                    <a class="px-3 py-2 rounded-md bg-slate-100 text-primary font-semibold transition-colors"
+                        href="index.html">Tilaukset</a>
+
+                    <a class="px-3 py-2 rounded-md text-slate-700 hover:text-primary hover:bg-slate-100 font-semibold transition-colors"
+                        href="users.html">Käyttäjät</a>
+
+                    <a class="px-3 py-2 rounded-md text-slate-700 hover:text-primary hover:bg-slate-100 font-semibold transition-colors"
+                        href="driver_applications.html">Hakemukset</a>
+
+                    <a class="px-3 py-2 rounded-md text-slate-700 hover:text-primary hover:bg-slate-100 font-semibold transition-colors"
+                        href="discounts.html">Alennukset</a>
+
+                    <a class="px-3 py-2 rounded-md text-slate-700 hover:text-primary hover:bg-slate-100 font-semibold transition-colors"
+                        href="reviews.html">Arvostelut</a>
+
+                    
+
+                    <a class="px-3 py-2 rounded-md text-slate-700 hover:text-primary hover:bg-slate-100 font-semibold transition-colors"
+                        href="customer.html">Kirjaudu ulos</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-[1440px] mx-auto px-6 py-8 flex flex-col gap-8">
+        <!-- Header Section -->
+        <div class="flex flex-col gap-4">
+            <!-- Back Button -->
+            <a href="index.html"
+                class="inline-flex items-center text-slate-500 hover:text-slate-800 transition-colors group w-fit px-3 py-1.5 -ml-3 rounded-lg hover:bg-slate-100">
+                <span
+                    class="material-symbols-outlined mr-1.5 text-[20px] transition-transform group-hover:-translate-x-1">arrow_back</span>
+                Takaisin tilauksiin
+            </a>
+            <div class="flex items-center gap-2 text-sm">
+                <a class="text-slate-500 hover:text-primary transition-colors"
+                    href="index.html">Tilaukset</a>
+                <span class="text-slate-300">/</span>
+                <span class="text-slate-900 font-medium">Tilaus #1005</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Tilaus #1005</h1>
+                        
+                        <span
+                            class="px-3 py-1 text-sm font-semibold rounded-full border bg-indigo-50 text-indigo-700 border-indigo-100">
+                            Noudossa
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm">Luotu: 19.12.2026 09:00</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="document.getElementById('detailsForm').submit()"
+                        class="h-10 px-6 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:bg-blue-600 transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">save</span>
+                        Tallenna muutokset
+                    </button>
+                    <form id="deleteOrderForm" method="POST" action="#demo">
+                        <button type="button" id="openDeleteModalBtn"
+                            class="h-10 px-4 rounded-lg bg-red-600 text-white text-sm font-bold shadow-sm hover:bg-red-700 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                            Poista
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- LEFT COLUMN (Main Content) -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- Map Card -->
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm p-1">
+                    <div class="w-full h-48 bg-slate-100 rounded-lg relative overflow-hidden">
+                        <div id="order-map"></div>
+                    </div>
+                </div>
+
+                <!-- Journey Timeline Card -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-slate-900">Reitti & Aikataulu</h3>
+                        <span id="adminDistanceBadge"
+                            class="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100"
+                            data-km="193.0"
+                            data-pickup="Vaasa"
+                            data-dropoff="Pori">
+                            193.0 km
+                        </span>
+                    </div>
+                    <div class="space-y-6">
+                        <!-- Pickup -->
+                        <div class="flex items-start gap-4">
+                            <div class="flex-none flex flex-col items-center">
+                                <div
+                                    class="size-10 rounded-full border-2 border-primary bg-blue-50 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-primary text-xl">trip_origin</span>
+                                </div>
+                                <div class="w-0.5 h-8 bg-gradient-to-b from-primary to-slate-200 mt-1"></div>
+                            </div>
+                            <div class="flex-1 pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold text-primary uppercase tracking-wide mb-1">Nouto</p>
+                                        <p class="text-base font-semibold text-slate-900">Vaasa</p>
+                                    </div>
+                                    <div class="flex-none bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                                        <p class="text-xs text-slate-400 font-medium">Toivottu</p>
+                                        <p class="text-sm font-semibold text-slate-900">25.12.2026</p>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dropoff -->
+                        <div class="flex items-start gap-4">
+                            <div class="flex-none">
+                                <div
+                                    class="size-10 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-slate-400 text-xl">location_on</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">
+                                            Toimitus</p>
+                                        <p class="text-base font-semibold text-slate-900">Pori
+                                        </p>
+                                    </div>
+                                    <div
+                                        class="flex-none bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 opacity-75">
+                                        <p class="text-xs text-slate-400 font-medium">Arvioitu</p>
+                                        <p class="text-sm font-semibold text-slate-900">25.12.2026</p>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contacts Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Orderer -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="material-symbols-outlined text-slate-400">person</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Tilaaja</h3>
+                        </div>
+                        <p class="text-base font-semibold text-slate-900">Demoasiakas 05</p>
+                        <a class="text-sm text-primary hover:underline block mb-1"
+                            href="#demo" data-demo="demo@example.invalid">demo@example.invalid</a>
+                        <p class="text-sm text-slate-600">-</p>
+                    </div>
+                    <!-- Customer -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="material-symbols-outlined text-slate-400">person_pin</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Vastaanottaja</h3>
+                        </div>
+                        <p class="text-base font-semibold text-slate-900">Tuntematon</p>
+                        <p class="text-sm text-slate-600">-</p>
+                    </div>
+                </div>
+
+                <!-- Rating Card (if exists) -->
+                
+
+                <!-- Vehicle Details Card - Only vehicle info and customer comment -->
+                <form id="detailsForm" method="POST"
+                    action="#demo">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Ajoneuvon tiedot</h3>
+                                <p class="text-sm text-slate-500">Asiakkaan syöttämät tiedot</p>
+                            </div>
+                        </div>
+
+                        <!-- Vehicle Info Grid -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <label class="text-xs text-slate-500 mb-1 block">Rekisterinumero</label>
+                                <p class="text-sm font-mono font-semibold text-slate-900">DEM-105
+                                </p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <label class="text-xs text-slate-500 mb-1 block">Merkki</label>
+                                <p class="text-sm font-semibold text-slate-900">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <label class="text-xs text-slate-500 mb-1 block">Malli</label>
+                                <p class="text-sm font-semibold text-slate-900">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <label class="text-xs text-slate-500 mb-1 block">Talvirenkaat</label>
+                                <p class="text-sm font-semibold text-slate-900">
+                                    
+                                    <span class="text-slate-400">-</span>
+                                    
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Customer Comment (from step 5) -->
+                        
+                        <p class="text-sm text-slate-400 italic">Ei asiakkaan kommenttia</p>
+                        
+
+                        <!-- Hidden fields for form submission -->
+                        <input type="hidden" name="driver_reward" id="driver_reward_hidden"
+                            value="">
+                        <input type="hidden" name="car_brand" value="">
+                        <input type="hidden" name="car_model" value="">
+                        <!-- Added hidden fields to preserve data when sections are hidden -->
+                        <input type="hidden" name="driver_notes" value="">
+                        <input type="hidden" name="additional_info" value="">
+                    </div>
+                </form>
+
+                <!-- Admin Notes Card (separate from customer data) -->
+                <!-- HIDDEN AS PER REQUEST
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-slate-400 text-[20px]">edit_note</span>
+                        <h3 class="text-lg font-bold text-slate-900">Admin muistiinpanot</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Kuskin
+                                ohjeet (ei näy asiakkaalle)</label>
+                            <textarea form="detailsForm" name="driver_notes"
+                                class="w-full rounded-lg border-slate-200 bg-slate-50 text-sm p-3 min-h-[80px] focus:ring-primary focus:border-primary placeholder:text-slate-400 resize-none"
+                                placeholder="Lisää ohjeita kuljettajalle..."></textarea>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Julkinen
+                                lisätieto (näkyy kuljettajille)</label>
+                            <textarea form="detailsForm" name="additional_info"
+                                class="w-full rounded-lg border-slate-200 bg-slate-50 text-sm p-3 min-h-[60px] focus:ring-primary focus:border-primary placeholder:text-slate-400 resize-none"
+                                placeholder="Lisää tietoa kuljettajille..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                -->
+
+                <!-- Photos Section -->
+                
+                
+                
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <h4 class="text-lg font-bold text-slate-900">Valokuvat</h4>
+                        <span id="admin-image-total-count" class="text-sm text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                            0 kpl
+                        </span>
+                    </div>
+
+                    <!-- Pickup Photos -->
+                    <div class="mb-6">
+                        <h5 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">trip_origin</span>
+                            Noutokuvat
+                        </h5>
+                        <div class="flex flex-wrap gap-4 admin-image-grid" data-image-type="pickup">
+                            
+                            <form action="#demo" method="POST"
+                                enctype="multipart/form-data" class="flex-none admin-image-upload-form"
+                                data-order-id="1005" data-image-type="pickup"
+                                data-upload-url="#demo">
+                                <input type="hidden" name="image_type" value="pickup">
+                                <label
+                                    class="cursor-pointer w-32 h-32 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:text-primary hover:border-primary hover:bg-blue-50 transition-all shadow-sm">
+                                    <span class="material-symbols-outlined text-3xl mb-1">add_a_photo</span>
+                                    <span class="text-xs font-medium">Lisää kuva</span>
+                                    <input type="file" name="image" class="hidden admin-image-input" multiple
+                                        data-image-type="pickup" accept="image/*">
+                                </label>
+                            </form>
+                        </div>
+                        
+                        <p class="text-sm text-slate-400 italic mt-3 admin-empty-message" data-image-type="pickup">Ei noutokuvia</p>
+                        
+                    </div>
+
+                    <!-- Delivery Photos -->
+                    <div>
+                        <h5 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">location_on</span>
+                            Toimituskuvat
+                        </h5>
+                        <div class="flex flex-wrap gap-4 admin-image-grid" data-image-type="delivery">
+                            
+                            <form action="#demo" method="POST"
+                                enctype="multipart/form-data" class="flex-none admin-image-upload-form"
+                                data-order-id="1005" data-image-type="delivery"
+                                data-upload-url="#demo">
+                                <input type="hidden" name="image_type" value="delivery">
+                                <label
+                                    class="cursor-pointer w-32 h-32 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:text-primary hover:border-primary hover:bg-blue-50 transition-all shadow-sm">
+                                    <span class="material-symbols-outlined text-3xl mb-1">add_a_photo</span>
+                                    <span class="text-xs font-medium">Lisää kuva</span>
+                                    <input type="file" name="image" class="hidden admin-image-input" multiple
+                                        data-image-type="delivery" accept="image/*">
+                                </label>
+                            </form>
+                        </div>
+                        
+                        <p class="text-sm text-slate-400 italic mt-3 admin-empty-message" data-image-type="delivery">Ei toimituskuvia</p>
+                        
+                    </div>
+
+                    <!-- Receipts (Admin Only) -->
+                    <div>
+                        <h5 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2 mt-6">
+                            <span class="material-symbols-outlined text-[16px]">receipt</span>
+                            Kuitit (Admin)
+                        </h5>
+                        <div class="flex flex-wrap gap-4 admin-image-grid" data-image-type="receipts">
+                            
+                            <form action="#demo" method="POST"
+                                enctype="multipart/form-data" class="flex-none admin-image-upload-form"
+                                data-order-id="1005" data-image-type="receipts"
+                                data-upload-url="#demo">
+                                <input type="hidden" name="image_type" value="receipts">
+                                <label
+                                    class="cursor-pointer w-32 h-32 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:text-primary hover:border-primary hover:bg-blue-50 transition-all shadow-sm">
+                                    <span class="material-symbols-outlined text-3xl mb-1">add_a_photo</span>
+                                    <span class="text-xs font-medium">Lisää kuitti</span>
+                                    <input type="file" name="image" class="hidden admin-image-input" multiple
+                                        data-image-type="receipts" accept="image/*">
+                                </label>
+                            </form>
+                        </div>
+                        
+                        <p class="text-sm text-slate-400 italic mt-3 admin-empty-message" data-image-type="receipts">Ei kuitteja</p>
+                        
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN (Action Center) -->
+            <div class="lg:col-span-4 flex flex-col gap-6 sticky top-24">
+
+                <!-- Status Quick Actions -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Tilan pikamuutos</h3>
+
+                    <!-- Hidden inputs for JS -->
+                    <input type="hidden" id="current_order_id" value="1005">
+                    <input type="hidden" id="selected_status" value="ASSIGNED_TO_DRIVER">
+
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('NEW', 'bg-amber-500', 'ring-amber-500', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
+                            data-status="NEW">
+                            <span class="material-symbols-outlined text-[18px]">schedule</span>
+                            <span class="truncate">Uusi</span>
+                        </button>
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('CONFIRMED', 'bg-blue-500', 'ring-blue-500', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
+                            data-status="CONFIRMED">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            <span class="truncate">Vahvistettu</span>
+                        </button>
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('ASSIGNED_TO_DRIVER', 'bg-indigo-500', 'ring-indigo-500', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-indigo-500 text-white ring-2 ring-offset-2 ring-indigo-500"
+                            data-status="ASSIGNED_TO_DRIVER">
+                            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+                            <span class="truncate">Noudossa</span>
+                        </button>
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('IN_TRANSIT', 'bg-cyan-500', 'ring-cyan-500', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
+                            data-status="IN_TRANSIT">
+                            <span class="material-symbols-outlined text-[18px]">route</span>
+                            <span class="truncate">Kuljetuksessa</span>
+                        </button>
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('DELIVERED', 'bg-green-500', 'ring-green-500', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
+                            data-status="DELIVERED">
+                            <span class="material-symbols-outlined text-[18px]">check</span>
+                            <span class="truncate">Toimitettu</span>
+                        </button>
+                        
+                        
+                        
+                        <button type="button"
+                            onclick="selectStatus('CANCELLED', 'bg-slate-400', 'ring-slate-400', this)"
+                            class="status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left
+                                bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
+                            data-status="CANCELLED">
+                            <span class="material-symbols-outlined text-[18px]">block</span>
+                            <span class="truncate">Peruutettu</span>
+                        </button>
+                        
+                    </div>
+
+                    <button id="save-status-btn" onclick="saveStatus()"
+                        class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold transition-all shadow-sm flex items-center justify-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-[20px]">save</span>
+                        Tallenna tila
+                    </button>
+
+                    
+                </div>
+
+                <!-- Driver Assignment -->
+                <!-- HIDDEN AS PER REQUEST
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                   ... (hidden content) ...
+                </div>
+                -->
+
+                <!-- Quick Checklist (Tiedot) -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Tiedot</h3>
+
+                    <div class="space-y-4">
+                        <!-- Pickup Info -->
+                        
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="material-symbols-outlined text-slate-400 text-[18px]">trip_origin</span>
+                                <span class="text-xs font-bold text-slate-500 uppercase">Nouto</span>
+                            </div>
+                            
+                            <p class="text-sm font-semibold text-slate-900 ml-6">Vaasa</p>
+                            
+                            
+                            <p class="text-sm text-slate-600 ml-6">
+                                25.12.2026
+                            </p>
+                            
+                        </div>
+                        
+
+                        <!-- Dropoff Info -->
+                        
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="material-symbols-outlined text-slate-400 text-[18px]">location_on</span>
+                                <span class="text-xs font-bold text-slate-500 uppercase">Toimitus</span>
+                            </div>
+                            
+                            <p class="text-sm font-semibold text-slate-900 ml-6">Pori</p>
+                            
+                            
+                            <p class="text-sm text-slate-600 ml-6">
+                                25.12.2026
+                            </p>
+                            
+                        </div>
+                        
+
+                        <!-- Direct Delivery (Suoraan asiakkaalle) -->
+                        
+
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="material-symbols-outlined text-slate-400 text-[18px]">public</span>
+                                <span class="text-xs font-bold text-slate-500 uppercase">Ulkomaan kuljetus</span>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-900 ml-6">
+                                
+                                <span class="text-slate-500">Ei</span>
+                                
+                            </p>
+                        </div>
+
+                        <!-- Vehicle Info -->
+                        
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="material-symbols-outlined text-slate-400 text-[18px]">directions_car</span>
+                                <span class="text-xs font-bold text-slate-500 uppercase">Ajoneuvo</span>
+                            </div>
+                            
+                            <p class="text-sm font-semibold text-slate-900 ml-6">DEM-105</p>
+                            
+                            
+                            <p class="text-sm text-slate-600 ml-6 flex items-center gap-1">
+                                <span>Talvirenkaat:</span>
+                                
+                                <span class="text-slate-500">Ei</span>
+                                
+                            </p>
+                            
+                        </div>
+                        
+
+                        <!-- Customer Comment -->
+                        
+                    </div>
+                </div>
+
+                <!-- Financial Breakdown with Palkkio Input -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Talous & Palkkio</h3>
+
+                    <!-- Order Price -->
+                    
+                    <div class="flex flex-col gap-3 mb-4">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-500">Netto (ALV 0%)</span>
+                            <span class="text-slate-900 font-medium">320.00
+                                €</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-500">ALV (25.5%)</span>
+                            <span class="text-slate-900 font-medium">81.60 €</span>
+                        </div>
+                        <div class="h-px bg-slate-100 my-1"></div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-bold text-slate-900">Yhteensä</span>
+                            <span class="text-lg font-bold text-primary">401.60 €</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-lg p-4 border border-slate-100">
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Hinta (sis. ALV)</label>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" form="detailsForm" name="price_gross" step="0.01" min="0"
+                                value="401.60" placeholder="0.00"
+                                class="rounded-lg border-slate-300 text-lg font-bold w-full">
+                            <span class="text-lg font-bold text-slate-500">€</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Tallennetaan "Tallenna muutokset" -painikkeella</p>
+                    </div>
+
+                    <!-- Driver Reward Input - Now in sidebar -->
+                    <!-- HIDDEN AS PER REQUEST
+                    <div class="bg-slate-50 rounded-lg p-4 border border-slate-100">
+                        <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Kuskin palkkio</label>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" id="driver_reward_input" step="0.01" min="0"
+                                value="" placeholder="0.00"
+                                class="rounded-lg border-slate-300 text-lg font-bold w-full"
+                                onchange="document.getElementById('driver_reward_hidden').value = this.value">
+                            <span class="text-lg font-bold text-slate-500">€</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Tallennetaan "Tallenna muutokset" -painikkeella</p>
+                    </div>
+                    -->
+
+                    <!-- Profit calculation -->
+                    
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="static/vendor/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(function () {
+            const messages = document.querySelector('.flash-messages');
+            if (messages) {
+                messages.style.transition = 'opacity 1s';
+                messages.style.opacity = '0';
+                setTimeout(() => messages.remove(), 1000);
+            }
+        }, 5000);
+
+        // Initialize Leaflet Map with localStorage caching
+        document.addEventListener('DOMContentLoaded', function () {
+            const mapContainer = document.getElementById('order-map');
+            if (!mapContainer) return;
+
+            const orderId = "1005";
+            const pickupAddress = "Vaasa";
+            const dropoffAddress = "Pori";
+            const cacheKey = `map_coords_${orderId}`;
+
+            const map = L.map('order-map', {
+                zoomControl: false,
+                attributionControl: true,
+                dragging: true,
+                touchZoom: true,
+                doubleClickZoom: true,
+                scrollWheelZoom: false
+            }).setView([61.9241, 25.7482], 6);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+            function showRoute(pickupLatLng, dropoffLatLng) {
+                const startIcon = L.divIcon({ className: 'bg-transparent', html: `<div class="w-4 h-4 rounded-full bg-white border-4 border-blue-600 shadow-lg"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
+                const endIcon = L.divIcon({ className: 'bg-transparent', html: `<span class="material-symbols-outlined text-primary text-3xl drop-shadow-lg" style="font-variation-settings: 'FILL' 1;">location_on</span>`, iconSize: [30, 30], iconAnchor: [15, 30] });
+
+                L.marker(pickupLatLng, { icon: startIcon }).addTo(map);
+                L.marker(dropoffLatLng, { icon: endIcon }).addTo(map);
+                L.polyline([pickupLatLng, dropoffLatLng], { color: '#309ce8', weight: 4, opacity: 0.8, dashArray: '10, 10' }).addTo(map);
+
+                const group = L.featureGroup([L.marker(pickupLatLng), L.marker(dropoffLatLng)]);
+                map.fitBounds(group.getBounds(), { padding: [30, 30] });
+            }
+
+            // Try to load from cache first
+            showRoute([63.09, 21.61],[61.49, 21.79]);
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const badge = document.getElementById('adminDistanceBadge');
+            if (!badge) return;
+
+            const rawKm = (badge.dataset.km || '').replace(',', '.');
+            const currentKm = Number(rawKm);
+            if (currentKm && currentKm > 0) return;
+
+            const pickup = badge.dataset.pickup || '';
+            const dropoff = badge.dataset.dropoff || '';
+            if (!pickup || !dropoff) return;
+
+            fetch('/api/route_geo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pickup: pickup, dropoff: dropoff })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    const km = Number(data.km);
+                    if (!isFinite(km) || km <= 0) return;
+                    const kmText = km.toFixed(1);
+                    badge.dataset.km = kmText;
+                    badge.textContent = `${kmText} km`;
+                })
+                .catch(() => { });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const uploadForms = document.querySelectorAll('.admin-image-upload-form');
+            if (!uploadForms.length) {
+                return;
+            }
+
+            uploadForms.forEach(form => {
+                const input = form.querySelector('.admin-image-input');
+                if (!input) return;
+
+                input.addEventListener('change', async function () {
+                    let files = Array.from(input.files || []);
+                    if (!files.length) return;
+
+                    const imageType = form.dataset.imageType;
+                    const uploadUrl = form.dataset.uploadUrl;
+                    const orderId = form.dataset.orderId;
+                    const grid = document.querySelector(`.admin-image-grid[data-image-type="${imageType}"]`);
+
+                    if (!grid || !uploadUrl || !orderId) {
+                        showFlashMessage('Lähetysasetukset puuttuvat', 'error');
+                        input.value = '';
+                        return;
+                    }
+
+                    const maxImages = 15;
+                    const currentCount = countAdminImages(imageType);
+                    const availableSlots = Math.max(0, maxImages - currentCount);
+
+                    if (availableSlots === 0) {
+                        showFlashMessage(`Maksimimäärä (${maxImages}) kuvia saavutettu`, 'error');
+                        input.value = '';
+                        return;
+                    }
+
+                    if (files.length > availableSlots) {
+                        files = files.slice(0, availableSlots);
+                        showFlashMessage(`Vain ${availableSlots} kuvaa voidaan lisätä (max ${maxImages})`, 'info');
+                    }
+
+                    input.disabled = true;
+
+                    for (const file of files) {
+                        const validationError = validateAdminImageFile(file);
+                        if (validationError) {
+                            showFlashMessage(validationError, 'error');
+                            continue;
+                        }
+
+                        const previewTile = createAdminPreviewTile(file);
+                        grid.insertBefore(previewTile, form);
+
+                        const formData = new FormData();
+                        formData.append('image', file);
+                        formData.append('image_type', imageType);
+
+                        try {
+                            const response = await fetch(uploadUrl, {
+                                method: 'POST',
+                                body: formData
+                            });
+
+                            let data = null;
+                            try {
+                                data = await response.json();
+                            } catch (error) {
+                                data = null;
+                            }
+
+                            if (!response.ok || !data || !data.success) {
+                                cleanupAdminPreview(previewTile);
+                                const rawMessage = data && (data.error || data.message)
+                                    ? (data.error || data.message)
+                                    : null;
+                                showFlashMessage(normalizeAdminMessage(rawMessage, 'Lataus epäonnistui'), 'error');
+                                continue;
+                            }
+
+                            const finalTile = buildAdminImageTile(data.image, imageType, orderId);
+                            cleanupAdminPreview(previewTile, true);
+                            previewTile.replaceWith(finalTile);
+                            updateAdminImageCounts();
+                        } catch (error) {
+                            cleanupAdminPreview(previewTile);
+                            showFlashMessage('Lataus epäonnistui', 'error');
+                        }
+                    }
+
+                    input.disabled = false;
+                    input.value = '';
+                });
+            });
+        });
+
+        let pendingDelete = null;
+
+        function openAdminConfirmModal(details) {
+            const modal = document.getElementById('adminConfirmModal');
+            const panel = document.getElementById('adminConfirmModalPanel');
+            if (!modal || !panel) return;
+
+            pendingDelete = details;
+            modal.style.display = 'flex';
+            modal.offsetHeight;
+            modal.classList.remove('opacity-0');
+            panel.classList.remove('scale-95');
+            panel.classList.add('scale-100');
+        }
+
+        function closeAdminConfirmModal() {
+            const modal = document.getElementById('adminConfirmModal');
+            const panel = document.getElementById('adminConfirmModalPanel');
+            if (!modal || !panel) return;
+
+            modal.classList.add('opacity-0');
+            panel.classList.remove('scale-100');
+            panel.classList.add('scale-95');
+
+            setTimeout(() => {
+                modal.style.display = 'none';
+                pendingDelete = null;
+            }, 300);
+        }
+
+        async function confirmAdminImageDelete() {
+            if (!pendingDelete) return;
+
+            const { deleteUrl, tile, imageType } = pendingDelete;
+            try {
+                const response = await fetch(deleteUrl, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (!response.ok || !data || !data.success) {
+                    const rawMessage = data && (data.error || data.message) ? (data.error || data.message) : null;
+                    showFlashMessage(normalizeAdminMessage(rawMessage, 'Poisto epäonnistui'), 'error');
+                    return;
+                }
+
+                if (tile) {
+                    tile.remove();
+                }
+
+                updateAdminImageCounts();
+                showFlashMessage(data.message || 'Kuva poistettu', 'success');
+            } catch (error) {
+                showFlashMessage('Poisto epäonnistui', 'error');
+            } finally {
+                closeAdminConfirmModal();
+            }
+        }
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('.admin-image-delete-btn');
+            if (!btn) return;
+
+            event.preventDefault();
+            const deleteUrl = btn.dataset.deleteUrl;
+            const imageType = btn.dataset.imageType;
+            const tile = btn.closest('.admin-image-item');
+
+            if (!deleteUrl || !tile) {
+                showFlashMessage('Poisto ei onnistu (puuttuvat tiedot)', 'error');
+                return;
+            }
+
+            openAdminConfirmModal({ deleteUrl, tile, imageType });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (event.target?.id === 'adminConfirmModal') {
+                closeAdminConfirmModal();
+            }
+        });
+
+        function validateAdminImageFile(file) {
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const maxFileSize = 5 * 1024 * 1024;
+
+            if (!allowedTypes.includes(file.type)) {
+                return 'Virheellinen tiedostotyyppi. Sallitut: JPG, PNG, WebP';
+            }
+
+            if (file.size > maxFileSize) {
+                return 'Tiedosto on liian suuri (max 5MB)';
+            }
+
+            return null;
+        }
+
+        function normalizeAdminMessage(message, fallback) {
+            if (!message) return fallback;
+            const lower = message.toLowerCase();
+            if (lower.includes('not found')) return 'Kuvaa ei löytynyt';
+            if (lower.includes('upload') && lower.includes('failed')) return 'Lataus epäonnistui';
+            if (lower.includes('invalid file type')) return 'Virheellinen tiedostotyyppi. Sallitut: JPG, PNG, WebP';
+            if (lower.includes('file is too large')) return 'Tiedosto on liian suuri (max 5MB)';
+            if (lower.includes('missing')) return 'Lähetysasetukset puuttuvat';
+            return message;
+        }
+
+        function createAdminPreviewTile(file) {
+            const previewUrl = URL.createObjectURL(file);
+            const tile = document.createElement('div');
+            tile.className = 'admin-image-item w-32 h-32 rounded-xl bg-slate-100 overflow-hidden relative border border-slate-200 group flex-none shadow-sm';
+            tile.dataset.previewUrl = previewUrl;
+
+            tile.innerHTML = `
+                <a href="${previewUrl}" target="_blank" rel="noopener noreferrer">
+                    <img class="w-full h-full object-cover opacity-80" src="${previewUrl}" alt="Preview" loading="lazy" />
+                </a>
+                <div class="absolute inset-0 flex items-center justify-center bg-white/70">
+                    <span class="material-symbols-outlined animate-spin text-[20px] text-slate-500">progress_activity</span>
+                </div>
+            `;
+
+            return tile;
+        }
+
+        function cleanupAdminPreview(tile, keepInDom = false) {
+            const previewUrl = tile?.dataset?.previewUrl;
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+
+            if (!keepInDom && tile) {
+                tile.remove();
+            }
+        }
+
+        function getAdminImageSrc(imageData) {
+            if (imageData?.file_path) return imageData.file_path;
+            if (imageData?.url) return imageData.url;
+            if (imageData?.filename) return `static/uploads/orders/${imageData.filename}`;
+            return '';
+        }
+
+        function getAdminImageLabel(imageType) {
+            if (imageType === 'pickup') return 'Nouto';
+            if (imageType === 'delivery') return 'Toimitus';
+            return 'Kuitti';
+        }
+
+        function buildAdminImageTile(imageData, imageType, orderId) {
+            const imageSrc = getAdminImageSrc(imageData);
+            const label = getAdminImageLabel(imageType);
+            const tile = document.createElement('div');
+            tile.className = 'admin-image-item w-32 h-32 rounded-xl bg-slate-100 overflow-hidden relative border border-slate-200 group flex-none shadow-sm';
+            tile.dataset.imageId = imageData?.id || '';
+            const deleteUrl = `/admin/api/order/${orderId}/image/${imageType}/${imageData.id}`;
+
+            tile.innerHTML = `
+                <a href="${imageSrc}" target="_blank" rel="noopener noreferrer">
+                    <img class="w-full h-full object-cover hover:scale-110 transition-transform duration-500" src="${imageSrc}" alt="${label} kuva" loading="lazy" />
+                </a>
+                <button type="button"
+                    class="admin-image-delete-btn absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-1.5 rounded-full text-red-500 hover:text-red-700 shadow-sm"
+                    data-delete-url="${deleteUrl}"
+                    data-image-type="${imageType}">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                </button>
+            `;
+
+            return tile;
+        }
+
+        function countAdminImages(imageType) {
+            const grid = document.querySelector(`.admin-image-grid[data-image-type="${imageType}"]`);
+            if (!grid) return 0;
+            return grid.querySelectorAll('.admin-image-item').length;
+        }
+
+        function updateAdminImageCounts() {
+            const pickupCount = countAdminImages('pickup');
+            const deliveryCount = countAdminImages('delivery');
+            const totalCount = pickupCount + deliveryCount;
+
+            const totalBadge = document.getElementById('admin-image-total-count');
+            if (totalBadge) {
+                totalBadge.textContent = `${totalCount} kpl`;
+            }
+
+            ['pickup', 'delivery', 'receipts'].forEach((imageType) => {
+                const emptyMessage = document.querySelector(`.admin-empty-message[data-image-type="${imageType}"]`);
+                if (emptyMessage) {
+                    emptyMessage.style.display = countAdminImages(imageType) > 0 ? 'none' : 'block';
+                }
+            });
+        }
+
+        // Status Selection Logic
+        function selectStatus(status, colorClass, ringClass, btn) {
+            // Update hidden input
+            document.getElementById('selected_status').value = status;
+
+            // Reset all buttons to default style
+            document.querySelectorAll('.status-btn').forEach(b => {
+                const defaultClasses = "status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200";
+                b.className = defaultClasses;
+            });
+
+            // Apply active style to selected button
+            // Note: colorClass includes 'bg-color-500', ringClass includes 'ring-color-500'
+            const activeClasses = `status-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full text-left ${colorClass} text-white ring-2 ring-offset-2 ${ringClass}`;
+            btn.className = activeClasses;
+        }
+
+        // AJAX Status Save
+        async function saveStatus() {
+            const btn = document.getElementById('save-status-btn');
+            const orderId = document.getElementById('current_order_id').value;
+            const status = document.getElementById('selected_status').value;
+
+            if (!status) return;
+
+            // Disable button
+            const originalContent = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">refresh</span> Tallennetaan...';
+
+            try {
+                const data = saveDemoStatus(status);if (data.success) {
+                    showFlashMessage(data.message, 'success');
+                    // Update top status badge if possible
+                    updateStatusBadge(data.status, data.status_fi);
+                } else {
+                    showFlashMessage(data.error || 'Virhe tallennuksessa', 'error');
+                }
+            } catch (error) {
+                console.error('Save error:', error);
+                showFlashMessage('Tapahtui yhteysvirhe', 'error');
+            } finally {
+                // Re-enable button
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        }
+
+        function showFlashMessage(message, type) {
+            let container = document.querySelector('.flash-messages');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'flash-messages';
+                document.body.appendChild(container); // Append to body if not exists (styles are global)
+            }
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flash-message ${type}`;
+            msgDiv.textContent = message;
+            msgDiv.setAttribute('role', type === 'error' || type === 'warning' ? 'alert' : 'status');
+            msgDiv.setAttribute('aria-atomic', 'true');
+
+            container.appendChild(msgDiv);
+
+            // Auto-remove
+            setTimeout(() => {
+                msgDiv.style.opacity = '0';
+                setTimeout(() => msgDiv.remove(), 1000);
+            }, 5000);
+        }
+
+        function openOrderDeleteModal() {
+            const modal = document.getElementById('deleteOrderModal');
+            const panel = document.getElementById('deleteOrderModalPanel');
+            if (!modal || !panel) return;
+
+            modal.style.display = 'flex';
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                panel.classList.remove('scale-95');
+                panel.classList.add('scale-100');
+            });
+        }
+
+        function closeOrderDeleteModal() {
+            const modal = document.getElementById('deleteOrderModal');
+            const panel = document.getElementById('deleteOrderModalPanel');
+            if (!modal || !panel) return;
+
+            modal.classList.add('opacity-0');
+            panel.classList.remove('scale-100');
+            panel.classList.add('scale-95');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const openBtn = document.getElementById('openDeleteModalBtn');
+            const confirmBtn = document.getElementById('confirmDeleteOrder');
+            const cancelBtn = document.getElementById('cancelDeleteOrder');
+            const form = document.getElementById('deleteOrderForm');
+
+            if (openBtn) openBtn.addEventListener('click', openOrderDeleteModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeOrderDeleteModal);
+            if (confirmBtn && form) confirmBtn.addEventListener('click', () => form.submit());
+
+            const modal = document.getElementById('deleteOrderModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeOrderDeleteModal();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeOrderDeleteModal();
+            });
+        });
+
+        function updateStatusBadge(status, label) {
+            // Find the badge in the header (h1 + span)
+            // It's a bit specific selector, but let's try to be safe
+            const headerBadge = document.querySelector('h1 + span');
+            if (headerBadge) {
+                headerBadge.textContent = label;
+
+                // Map status to colors (matching server-side logic)
+                const colors = {
+                    'NEW': 'bg-amber-50 text-amber-700 border-amber-100',
+                    'CONFIRMED': 'bg-blue-50 text-blue-700 border-blue-100',
+                    'ASSIGNED_TO_DRIVER': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+                    'IN_TRANSIT': 'bg-cyan-50 text-cyan-700 border-cyan-100',
+                    'DELIVERED': 'bg-green-50 text-green-700 border-green-100',
+                    'CANCELLED': 'bg-slate-50 text-slate-600 border-slate-100'
+                };
+
+                const colorClass = colors[status] || 'bg-slate-50 text-slate-600 border-slate-100';
+                headerBadge.className = `px-3 py-1 text-sm font-semibold rounded-full border ${colorClass}`;
+            }
+        }
+    </script>
+
+    
+    <!-- Simple Footer for Customer Dashboard - Clean minimal design -->
+<footer class="simple-dashboard-footer">
+    <div class="simple-footer-content">
+        <a href="calculator.html" class="simple-footer-btn">Laskuri</a>
+        <p class="simple-footer-copyright">© 2026 Levoro - Tiyouba Oy</p>
+    </div>
+</footer>
+
+<style>
+    .simple-dashboard-footer {
+        background: #0f172a;
+        color: #94a3b8;
+        padding: 1.5rem 1rem;
+        margin-top: auto;
+        position: relative;
+        z-index: 1;
+        /* Low z-index so dropdown menus appear above */
+    }
+
+    .simple-footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .simple-footer-copyright {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
+        text-align: center;
+    }
+
+    .simple-footer-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 9999px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .simple-footer-btn:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        color: white;
+    }
+</style>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="adminConfirmModal" style="display: none;"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/20 backdrop-blur-sm opacity-0 transition-opacity duration-300"
+        aria-hidden="true">
+        <div
+            class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 transform scale-95 transition-transform duration-300"
+            id="adminConfirmModalPanel">
+            <div class="flex flex-col items-center text-center gap-4">
+                <div class="size-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                    <span class="material-symbols-outlined text-[24px]">warning</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <h3 class="text-lg font-bold text-slate-900">Poista kuva?</h3>
+                    <p class="text-sm text-slate-500">Haluatko varmasti poistaa kuvan?</p>
+                </div>
+                <div class="flex items-center gap-3 w-full mt-2">
+                    <button onclick="closeAdminConfirmModal()"
+                        class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                        Peruuta
+                    </button>
+                    <button onclick="confirmAdminImageDelete()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 shadow-lg shadow-red-200 transition-all transform hover:-translate-y-0.5">
+                        Poista
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Order Modal -->
+    <div id="deleteOrderModal" style="display: none;"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/20 backdrop-blur-sm opacity-0 transition-opacity duration-300"
+        aria-hidden="true">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 transform scale-95 transition-transform duration-300"
+            id="deleteOrderModalPanel">
+            <div class="flex flex-col items-center text-center gap-4">
+                <div class="size-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                    <span class="material-symbols-outlined text-[24px]">delete</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <h3 class="text-lg font-bold text-slate-900">Poista tilaus?</h3>
+                    <p class="text-sm text-slate-500">Tätä toimintoa ei voi perua.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-sm text-slate-600 w-full">
+                    Tilaus #1005 poistetaan pysyvästi.
+                </div>
+                <div class="flex items-center gap-3 w-full mt-2">
+                    <button id="cancelDeleteOrder" type="button"
+                        class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                        Peruuta
+                    </button>
+                    <button id="confirmDeleteOrder" type="button"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 shadow-lg shadow-red-200 transition-all transform hover:-translate-y-0.5">
+                        Poista
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+
+</html>
