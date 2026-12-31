@@ -8,23 +8,28 @@ export function ScrollReveal() {
 
     const root = document.documentElement
     const targets = document.querySelectorAll<HTMLElement>('.reveal-target')
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.02 },
-    )
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible')
+      }
+    })
+
+    // Reset beyond the slide-in distance so the transition cannot trigger itself.
+    const reset = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) entry.target.classList.remove('is-visible')
+      }
+    }, { rootMargin: '32px 0px' })
 
     root.classList.add('reveal-enabled')
-    targets.forEach((target) => observer.observe(target))
+    targets.forEach((target) => {
+      reveal.observe(target)
+      reset.observe(target)
+    })
 
     return () => {
-      observer.disconnect()
+      reveal.disconnect()
+      reset.disconnect()
       root.classList.remove('reveal-enabled')
     }
   }, [])

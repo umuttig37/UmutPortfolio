@@ -36,6 +36,23 @@ for (const [width,height] of sizes) {
   })
 }
 
+test('portfolio words animate again when scrolling back through the page', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  const line = page.locator('.about-copy .word-line').first()
+  await line.evaluate(el => {
+    el.firstElementChild.addEventListener('animationstart', event => {
+      if (event.animationName === 'word-in') el.dataset.starts = String(Number(el.dataset.starts || 0) + 1)
+    })
+  })
+  for (const [index, destination] of ['footer', '#top', 'footer'].entries()) {
+    await line.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(line).toHaveAttribute('data-starts', String(index + 1))
+    await page.locator(destination).evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+    await expect(line).not.toHaveClass(/is-visible/)
+  }
+})
+
 test('portfolio smooth scrolling and project details', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./')
