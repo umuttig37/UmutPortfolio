@@ -6,13 +6,43 @@ export type Project = {
   summary: string
   decision: { title: string; text: string }
   tech: string[]
-  repo?: string
+  repo: string | null
   live: string
   customerDemo?: string
   calculator?: string
 }
 
 export const projects: Project[] = [
+  {
+    title: 'Levoro',
+    repo: null,
+    decision: {
+      title: 'What changes on a return trip?',
+      text: 'A customer can send one car out and have another brought back. I worked on keeping both legs in one booking while handling a different vehicle, a discounted return price and a second pickup time.',
+    },
+    type: 'Vehicle transport · Case study',
+    image: 'levoro',
+    alt: 'Levoro order dashboard showing fictional transport orders',
+    summary: 'As product owner and developer, I worked on transport pricing, the booking flow and the tools drivers and admins use to manage orders. Book a demo transport, change its status in the admin view and see the update in your orders. Demo orders stay in this browser.',
+    live: `${import.meta.env.BASE_URL}demos/levoro/index.html`,
+    customerDemo: `${import.meta.env.BASE_URL}demos/levoro/customer.html`,
+    calculator: `${import.meta.env.BASE_URL}demos/levoro/calculator.html`,
+    tech: ['Python', 'Flask', 'Jinja2', 'SQL'],
+  },
+  {
+    title: 'Suomen Paperitukku',
+    decision: {
+      title: 'Why an enquiry instead of checkout?',
+      text: 'A business buying supplies may need to confirm quantities and delivery before placing an order. The catalogue lets buyers find the product and contact the supplier without committing to a purchase.',
+    },
+    type: 'Product catalogue',
+    image: 'paperitukku',
+    alt: 'Suomen Paperitukku storefront with product search and delivery options',
+    summary: 'A Finnish catalogue for businesses ordering paper and hygiene supplies. Customers can browse by category, search for products and send an order enquiry.',
+    tech: ['React', 'TypeScript', 'Vite'],
+    repo: null,
+    live: 'https://suomenpaperitukku.fi/',
+  },
   {
     title: 'Vybe',
     decision: {
@@ -54,34 +84,5 @@ export const projects: Project[] = [
     live: `${import.meta.env.BASE_URL}demos/it-support/index.html`,
     repo: 'IT-support-ticket-and-asset-management-system',
     tech: ['React', 'TypeScript', 'Node.js', 'Express', 'Tailwind CSS'],
-  },
-  {
-    title: 'Levoro',
-    decision: {
-      title: 'What changes on a return trip?',
-      text: 'A customer can send one car out and have another brought back. I worked on keeping both legs in one booking while handling a different vehicle, a discounted return price and a second pickup time.',
-    },
-    type: 'Vehicle transport · Case study',
-    image: 'levoro',
-    alt: 'Levoro order dashboard showing fictional transport orders',
-    summary: 'As product owner and developer, I worked on transport pricing, the booking flow and the tools drivers and admins use to manage orders. Book a demo transport, change its status in the admin view and see the update in your orders. Demo orders stay in this browser.',
-    live: `${import.meta.env.BASE_URL}demos/levoro/index.html`,
-    customerDemo: `${import.meta.env.BASE_URL}demos/levoro/customer.html`,
-    calculator: `${import.meta.env.BASE_URL}demos/levoro/calculator.html`,
-    tech: ['Python', 'Flask', 'Jinja2', 'SQL'],
-  },
-  {
-    title: 'Suomen Paperitukku',
-    decision: {
-      title: 'Why an enquiry instead of checkout?',
-      text: 'A business buying supplies may need to confirm quantities and delivery before placing an order. The catalogue lets buyers find the product and contact the supplier without committing to a purchase.',
-    },
-    type: 'Product catalogue',
-    image: 'paperitukku',
-    alt: 'Suomen Paperitukku storefront with product search and delivery options',
-    summary: 'A Finnish catalogue for businesses ordering paper and hygiene supplies. Customers can browse by category, search for products and send an order enquiry.',
-    tech: ['React', 'TypeScript', 'Vite'],
-    repo: 'SaniteettiSivu',
-    live: 'https://suomenpaperitukku.fi/',
   },
 ]

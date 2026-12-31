@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { Project } from '../data/projects'
 import { Words } from './Words'
+import { PrivateRepository } from './PrivateRepository'
 
 function ProjectDecision({ decision }: Pick<Project, 'decision'>) {
   const [open, setOpen] = useState(false)
@@ -51,10 +52,10 @@ export function ProjectCard({ project }: { project: Project }) {
           {project.calculator && (
             <ProjectLink href={project.calculator} label="Price calculator" />
           )}
-          {project.repo && (
+          {project.repo ? (
             <ProjectLink href={`https://github.com/umuttig37/${project.repo}`}
               label="GitHub" name={`${project.title} on GitHub`} />
-          )}
+          ) : <PrivateRepository />}
         </div>
         <ProjectDecision decision={project.decision} />
       </div>

@@ -118,6 +118,7 @@ main {
 .site-header a:focus-visible,
 .button:focus-visible,
 .project-links a:focus-visible,
+.private-repo:focus-visible,
 .contact-links a:focus-visible {
   outline: 2px solid #52b4ff;
   outline-offset: 4px;
@@ -474,7 +475,38 @@ main {
   text-decoration: none;
 }
 
-.project-links svg {
+.private-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: #70bdff;
+  background: transparent;
+  font-weight: 650;
+  cursor: help;
+  transition: color 180ms ease;
+}
+
+.private-repo:is(:hover, :focus-visible, [aria-describedby]) {
+  color: #f4f4f4;
+}
+
+.repo-tooltip {
+  z-index: 25;
+  width: min(19rem, calc(100vw - 24px));
+  padding: 12px 16px;
+  border: 1px solid #70bdff66;
+  border-radius: 6px;
+  background: #232323;
+  color: #f4f4f4;
+  box-shadow: 0 8px 24px #0006;
+  font-size: 0.96rem;
+  animation: word-in 150ms ease-out;
+}
+
+.project-links a svg {
   position: absolute;
   inset: 0 -12px;
   width: calc(100% + 24px);
@@ -616,6 +648,7 @@ main {
 
 .contact-info-card strong,
 .contact-links strong {
+  overflow-wrap: anywhere;
   line-height: 1.35;
 }
 

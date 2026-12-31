@@ -11,8 +11,10 @@
     "preview:host": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.20",
     "@fontsource-variable/montserrat": "^5.2.8",
     "@fontsource-variable/source-sans-3": "^5.2.9",
+    "lucide-react": "^1.97.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

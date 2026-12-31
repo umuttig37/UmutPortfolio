@@ -71,15 +71,19 @@ test('portfolio navigation, project links and images', async ({page}) => {
   await expect(active).toHaveText('About')
   await page.goForward()
   await expect(active).toHaveText('Projects')
-  await expect(page.locator('.project-links a[href*="github.com"]')).toHaveCount(4)
+  await expect(page.locator('.project-links a[href*="github.com"]')).toHaveCount(3)
   await expect(page.getByRole('link', {name:'Vybe on GitHub'})).toHaveAttribute('href', 'https://github.com/umuttig37/Vybe')
   await expect(page.locator('a[href*="linkedin.com/in/"]')).toHaveCount(1)
   await expect(page.locator('.project-links a[href="https://suomenpaperitukku.fi/"]')).toHaveCount(1)
   const images = page.locator('.project-preview img')
   await expect(images).toHaveCount(5)
   await expect(page.getByText('View screenshot', { exact: true })).toHaveCount(0)
-  await expect(page.locator('.project-card h3').first()).toHaveText('Vybe')
-  await expect(page.locator('.project-links a').first()).toHaveAttribute('href', /demos\/vybe\/index.html$/)
+  await expect(page.locator('.project-card h3')).toHaveText([
+    'Levoro', 'Suomen Paperitukku', 'Vybe', 'KajoChat', 'IT Support Portal',
+  ])
+  await expect(page.locator('.project-card').first().locator('.project-links a')).toHaveText([
+    'Admin demo', 'Customer demo', 'Price calculator',
+  ])
   for (const img of await images.all()) {
     await img.scrollIntoViewIfNeeded()
     await expect.poll(() => img.evaluate(el => el.naturalWidth > 0 && el.src === el.closest('a').href)).toBe(true)
@@ -87,4 +91,43 @@ test('portfolio navigation, project links and images', async ({page}) => {
   const links = await page.locator('.project-links a').evaluateAll(as => as.map(a => a.href).filter(url => url.includes('/demos/')))
   expect(links).toHaveLength(6)
   for (const url of links) expect((await page.request.get(url)).ok()).toBeTruthy()
+})
+
+test('portfolio private repository tooltips work with hover and keyboard', async ({page}) => {
+  await page.goto('./#projects')
+  const tooltip = page.getByRole('tooltip')
+  await expect(page.getByRole('button', {name:'Private repository'})).toHaveCount(2)
+  for (const card of (await page.locator('.project-card').all()).slice(0, 2)) {
+    await expect(card.locator('a[href*="github.com"]')).toHaveCount(0)
+    const button = card.getByRole('button', {name:'Private repository'})
+    await button.hover()
+    await expect(tooltip).toBeVisible()
+    await page.mouse.move(1, 1)
+    await expect(tooltip).toBeHidden()
+    await card.locator('.project-links a').last().focus()
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    await expect(button).toHaveAccessibleDescription('This is a commercial project. The source code is kept private for security and confidentiality reasons.')
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+  }
+})
+
+test.describe('portfolio touch', () => {
+  test.use({ hasTouch: true, viewport: {width:320,height:568} })
+  test('private repository tooltips stay inside the screen', async ({page}) => {
+    await page.goto('./#projects')
+    const tooltip = page.getByRole('tooltip')
+    for (const button of await page.locator('.private-repo').all()) {
+      await button.tap()
+      await expect(tooltip).toBeVisible()
+      await expect(tooltip).toBeInViewport({ratio: 0.99})
+      await button.tap()
+      await expect(tooltip).toBeHidden()
+      await button.tap()
+      await expect(tooltip).toBeVisible()
+      await page.touchscreen.tap(2, 2)
+      await expect(tooltip).toBeHidden()
+    }
+  })
 })
