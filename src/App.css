@@ -495,7 +495,7 @@ main {
 
 .repo-tooltip {
   z-index: 25;
-  width: min(19rem, calc(100vw - 24px));
+  width: min(23rem, calc(100vw - 24px));
   padding: 12px 16px;
   border: 1px solid #70bdff66;
   border-radius: 6px;

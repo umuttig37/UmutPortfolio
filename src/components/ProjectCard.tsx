@@ -55,7 +55,7 @@ export function ProjectCard({ project }: { project: Project }) {
           {project.repo ? (
             <ProjectLink href={`https://github.com/umuttig37/${project.repo}`}
               label="GitHub" name={`${project.title} on GitHub`} />
-          ) : <PrivateRepository />}
+          ) : <PrivateRepository description={project.repoDescription} />}
         </div>
         <ProjectDecision decision={project.decision} />
       </div>

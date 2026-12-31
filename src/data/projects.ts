@@ -7,6 +7,7 @@ export type Project = {
   decision: { title: string; text: string }
   tech: string[]
   repo: string | null
+  repoDescription?: string
   live: string
   customerDemo?: string
   calculator?: string
@@ -16,6 +17,7 @@ export const projects: Project[] = [
   {
     title: 'Levoro',
     repo: null,
+    repoDescription: 'Levoro was a commercial vehicle transport platform. Although the service is no longer in operation, the source code remains confidential. But I’m happy to walk you through the architecture, implementation and key technical decisions.',
     decision: {
       title: 'What changes on a return trip?',
       text: 'A customer can send one car out and have another brought back. I worked on keeping both legs in one booking while handling a different vehicle, a discounted return price and a second pickup time.',

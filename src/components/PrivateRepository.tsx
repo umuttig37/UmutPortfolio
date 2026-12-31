@@ -5,7 +5,7 @@ import {
 } from '@floating-ui/react'
 import { LockKeyhole } from 'lucide-react'
 
-export function PrivateRepository() {
+export function PrivateRepository({ description }: { description?: string }) {
   const [open, setOpen] = useState(false)
   const { refs, floatingStyles, context } = useFloating({
     open,
@@ -30,7 +30,7 @@ export function PrivateRepository() {
       {open && (
         <FloatingPortal>
           <div className="repo-tooltip" ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()}>
-            This is a commercial project. The source code is kept private for security and confidentiality reasons.
+            {description ?? 'This is a commercial project. The source code is private for security and confidentiality reasons, but I’m happy to walk you through the architecture, implementation and key technical decisions.'}
           </div>
         </FloatingPortal>
       )}

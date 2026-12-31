@@ -107,7 +107,10 @@ test('portfolio private repository tooltips work with hover and keyboard', async
     await card.locator('.project-links a').last().focus()
     await page.keyboard.press('Tab')
     await expect(button).toBeFocused()
-    await expect(button).toHaveAccessibleDescription('This is a commercial project. The source code is kept private for security and confidentiality reasons.')
+    const title = await card.locator('h3').textContent()
+    await expect(button).toHaveAccessibleDescription(title === 'Levoro'
+      ? 'Levoro was a commercial vehicle transport platform. Although the service is no longer in operation, the source code remains confidential. But I’m happy to walk you through the architecture, implementation and key technical decisions.'
+      : 'This is a commercial project. The source code is private for security and confidentiality reasons, but I’m happy to walk you through the architecture, implementation and key technical decisions.')
     await page.keyboard.press('Escape')
     await expect(tooltip).toBeHidden()
   }
